@@ -1,10 +1,9 @@
 ﻿using Giana.Api.Load;
 using Giana.App.Shared;
-using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Linq;
-using static Giana.App.Shared.Actions;
+using System.Text.Json;
 
 const string GitExePathEnvName = "GitExePath";
 
@@ -65,7 +64,7 @@ else
 
   if (!File.Exists(queryFilename))
   {
-  Console.WriteLine($"File '{queryFilename}' not found. Define a query-file with `--query-file` ");
+    Console.WriteLine($"File '{queryFilename}' not found. Define a query-file with `--query-file` ");
     return;
   }
 }
@@ -95,7 +94,11 @@ if (!File.Exists(queryFilename))
 }
 
 using StreamReader jsonReader = new StreamReader(queryFilename);
-var query = JsonConvert.DeserializeObject<Query>(await jsonReader.ReadToEndAsync());
+var jsonOptions = new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true
+};
+var query = await JsonSerializer.DeserializeAsync<Query>(jsonReader.BaseStream, jsonOptions);
 jsonReader.Close();
 
 var routine = query.CreateRoutine();

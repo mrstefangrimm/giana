@@ -9,7 +9,7 @@ on:
   - workflow_dispatch
 
 env:
-  SOLUTION_APP: src/Giana.Src.slnx
+  SOLUTION_APP: Giana.Src.slnx
   SOLUTION_TESTS: tests/Giana.Tests.slnx
   SOLUTION_EXAMPLES: examples/Giana.Examples.slnx
 
@@ -19,16 +19,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Restore dependencies
+      working-directory: src
       run: dotnet restore ${{env.SOLUTION_APP}}
     - name: Build
+      working-directory: src
       run: dotnet build --no-restore ${{env.SOLUTION_APP}}
     - name: Test
+      working-directory: src
       run: dotnet test --no-build --verbosity normal ${{env.SOLUTION_APP}}
     - name: Restore tests dependencies
       run: dotnet restore ${{env.SOLUTION_TESTS}}

@@ -1,8 +1,13 @@
 ﻿using Giana.App.Shared;
 using System;
 
-const string gitExePath = @"C:\Program Files\Git\bin\git.exe";
-const string gitRepository = "https://github.com/dotnet/wpf.git";
+string gitExePath =
+  OperatingSystem.IsWindows()
+    ? @"C:\Program Files\Git\bin\git.exe"
+    : "/usr/bin/git";
+
+// branch#url (main branch would be used if branch is not specified.
+const string gitRepository = "main#https://github.com/dotnet/wpf.git";
 
 var query = new Query
 {
