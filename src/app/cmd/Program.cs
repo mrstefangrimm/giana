@@ -64,7 +64,7 @@ else
 
   if (!File.Exists(queryFilename))
   {
-  Console.WriteLine($"File '{queryFilename}' not found. Define a query-file with `--query-file` ");
+    Console.WriteLine($"File '{queryFilename}' not found. Define a query-file with `--query-file` ");
     return;
   }
 }
@@ -94,7 +94,11 @@ if (!File.Exists(queryFilename))
 }
 
 using StreamReader jsonReader = new StreamReader(queryFilename);
-var query = await JsonSerializer.DeserializeAsync<Query>(jsonReader.BaseStream);
+var jsonOptions = new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true
+};
+var query = await JsonSerializer.DeserializeAsync<Query>(jsonReader.BaseStream, jsonOptions);
 jsonReader.Close();
 
 var routine = query.CreateRoutine();
