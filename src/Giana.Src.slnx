@@ -5,9 +5,11 @@
   </Folder>
   <Folder Name="/SolutionDir/">
     <File Path="../.github/workflows/ci.yml" />
-    <File Path="../.github/workflows/release-preview.yml" />
-    <File Path="../.github/workflows/release.yml" />
+    <File Path="../.github/workflows/prerelease-nuget.yml" />
+    <File Path="../.github/workflows/release-docker.yml" />
+    <File Path="../.github/workflows/release-nuget.yml" />
     <File Path="../README.md" />
+    <File Path="../renovate.json" />
   </Folder>
   <Project Path="api/analysis.tests/Giana.Api.Analysis.Tests.csproj" />
   <Project Path="api/analysis/Giana.Api.Analysis.csproj" />

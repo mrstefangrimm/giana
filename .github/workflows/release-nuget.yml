@@ -31,3 +31,9 @@ jobs:
       run: dotnet nuget push Giana.Api.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.PUSH_NUGET }}
     - name: Push APP
       run: dotnet nuget push Giana.App.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.PUSH_NUGET }}
+    - name: Create Git Tag
+      run: |
+        echo "${VERSION}"
+        git tag v${VERSION}
+    - name: Push Git Tag
+      run: git push origin "refs/tags/v${VERSION}"
