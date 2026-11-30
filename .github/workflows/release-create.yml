@@ -29,14 +29,14 @@ jobs:
           echo "VERSION=${GITHUB_REF_NAME/release\/}" >> $GITHUB_ENV
           echo "${VERSION}"
           VERSION=${{ inputs.tag }}
-      - name: Restore dependencies
-        working-directory: src
-        run: dotnet restore Giana.Src.slnx
+     # - name: Restore dependencies
+     #   working-directory: src
+     #   run: dotnet restore Giana.Src.slnx
       - name: Publish
         working-directory: src
         run: |
-          dotnet build app/cmd/Giana.App.Cmd.csproj -getProperty:TargetFramework
-          dotnet build app/shared/Giana.App.Shared.csproj -getProperty:TargetFramework
+          dotnet build app/cmd/Giana.App.Cmd.csproj -getProperty:TargetFramework -getProperty:TargetFrameworkIdentifier
+          dotnet build app/shared/Giana.App.Shared.csproj -getProperty:TargetFramework -getProperty:TargetFrameworkIdentifier
           # dotnet restore app/Giana.App.csproj
           dotnet publish --no-restore app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
       - name: Create ZIP
