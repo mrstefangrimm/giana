@@ -31,3 +31,10 @@ jobs:
         cd publish
         chmod 774 ./Giana.App.Cmd.sh
         zip -r ../giana-${VERSION}.zip .
+    - name: Create release
+      uses: softprops/action-gh-release@v3
+      with:
+         tag_name: v${VERSION}
+         name: giana-${VERSION}
+         generate_release_notes: true
+         files: giana-${VERSION}.zip
