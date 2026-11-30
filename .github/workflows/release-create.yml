@@ -23,7 +23,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: 10.0.x
       - name: Set VERSION variable from path
         run: |
           echo "VERSION=${GITHUB_REF_NAME/release\/}" >> $GITHUB_ENV
