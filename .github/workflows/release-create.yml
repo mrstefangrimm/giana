@@ -22,15 +22,12 @@ jobs:
       run: |
         echo "VERSION=0.0.12" >> $GITHUB_ENV
         echo "${VERSION}"
-    - name: Pack API
-      run: |
-        dotnet restore src/api/Giana.Api.csproj
-        dotnet pack --configuration Release src/api/Giana.Api.csproj -p:Version=${VERSION} --output .
-    - name: Pack APP
-      run: |
-        dotnet restore src/app/Giana.App.csproj
-        dotnet pack --configuration Release src/app/Giana.App.csproj -p:Version=${VERSION} --output .
     - name: Publish
       run: |
         dotnet restore src/app/cmd/Giana.App.Cmd.csproj 
         dotnet publish --no-restore src/app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
+    - name: Create ZIP
+      run: |
+        cd publish
+        chmod 774 ./Giana.App.Cmd.sh
+        zip -r ../giana-${VERSION}.zip .
