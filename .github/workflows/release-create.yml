@@ -1,53 +1,36 @@
-# https://github.com/softprops/action-gh-release
-name: Build and release
+name: Create Release
 
 on:
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag, for example v1.2.3"
-        required: true
-        type: string
-# Usage: zip -r ../YourApp-${{ inputs.tag }}.zip .
+  - push
+  - workflow_dispatch
 
-permissions:
-  contents: write
+#permissions:
+#  contents: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-      - name: Set VERSION variable from path
-        run: |
-          echo "VERSION=${GITHUB_REF_NAME/release\/}" >> $GITHUB_ENV
-          echo "${VERSION}"
-          VERSION=${{ inputs.tag }}
-     # - name: Restore dependencies
-     #   working-directory: src
-     #   run: dotnet restore Giana.Src.slnx
-      - name: Publish
-        working-directory: src
-        run: |
-          dotnet build app/cmd/Giana.App.Cmd.csproj -getProperty:TargetFramework -getProperty:TargetFrameworkIdentifier
-          dotnet build app/shared/Giana.App.Shared.csproj -getProperty:TargetFramework -getProperty:TargetFrameworkIdentifier
-          # dotnet restore app/Giana.App.csproj
-          dotnet publish --no-restore app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
-      - name: Create ZIP
-        run: |
-          cd publish
-          chmod 774 ./Giana.App.Cmd.sh
-          zip -r ../giana-${VERSION}.zip .
-      - name: Create release and upload ZIP
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${VERSION}
-          name: giana-${VERSION}
-          generate_release_notes: true
-          files: giana-${VERSION}.zip
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - name: Set VERSION variable from path
+      run: |
+        echo "VERSION=${GITHUB_REF_NAME/release\/}" >> $GITHUB_ENV
+        echo "${VERSION}"
+    - name: Pack API
+      run: |
+        dotnet restore src/api/Giana.Api.csproj
+        dotnet pack --configuration Release src/api/Giana.Api.csproj -p:Version=${VERSION} --output .
+    - name: Pack APP
+      run: |
+        dotnet restore src/app/Giana.App.csproj
+        dotnet pack --configuration Release src/app/Giana.App.csproj -p:Version=${VERSION} --output .
+    - name: Publish
+      run: |
+        dotnet restore src/app/cmd/Giana.App.Cmd.csproj 
+        dotnet publish --no-restore src/app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
