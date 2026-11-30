@@ -31,7 +31,9 @@ jobs:
           echo "${VERSION}"
           VERSION=${{ inputs.tag }}
       - name: Publish
-        run: dotnet publish src/app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
+        run: |
+          cd src
+          dotnet publish ./app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
       - name: Create ZIP
         run: |
           cd publish
