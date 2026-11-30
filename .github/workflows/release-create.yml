@@ -10,7 +10,6 @@ on:
         type: string
 # Usage: zip -r ../YourApp-${{ inputs.tag }}.zip .
 
-
 permissions:
   contents: write
 
@@ -32,10 +31,10 @@ jobs:
           VERSION=${{ inputs.tag }}
       - name: Publish
         run: |
-          cd src
-          dotnet build app/cmd/Giana.App.Cmd.csproj -getProperty:TargetFramework
-          dotnet build app/shared/Giana.App.Shared.csproj -getProperty:TargetFramework
-          dotnet publish ./app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
+          dotnet build src/app/cmd/Giana.App.Cmd.csproj -getProperty:TargetFramework
+          dotnet build src/app/shared/Giana.App.Shared.csproj -getProperty:TargetFramework
+          dotnet restore src/app/Giana.App.csproj
+          dotnet publish src/app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
       - name: Create ZIP
         run: |
           cd publish
