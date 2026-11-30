@@ -20,7 +20,7 @@ jobs:
         dotnet-version: 10.0.x
     - name: Set VERSION variable from path
       run: |
-        echo "VERSION=${GITHUB_REF_NAME/release\/}" >> $GITHUB_ENV
+        echo "VERSION=0.0.12" >> $GITHUB_ENV
         echo "${VERSION}"
     - name: Pack API
       run: |
