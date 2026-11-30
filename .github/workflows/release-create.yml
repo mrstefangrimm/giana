@@ -34,6 +34,7 @@ jobs:
         run: |
           cd src
           dotnet build app/cmd/Giana.App.Cmd.csproj -getProperty:TargetFramework
+          dotnet build app/shared/Giana.App.Shared.csproj -getProperty:TargetFramework
           dotnet publish ./app/cmd/Giana.App.Cmd.csproj -c Release -o ./publish
       - name: Create ZIP
         run: |
