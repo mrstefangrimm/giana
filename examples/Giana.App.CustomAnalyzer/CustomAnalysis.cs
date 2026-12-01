@@ -1,11 +1,10 @@
-﻿using Giana.Api.Analysis;
-using Giana.Api.Analysis.Ranking;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Giana.Api.Analysis;
 
-namespace Giana.App.Shared.Tests;
+namespace Giana.App.CustomAnalyzer;
 
 public record TestAnalysis(string Author, string Commit);
 
@@ -31,11 +30,10 @@ public static class TestAnalyzerActions
     var last10 = new List<TestAnalysis>();
     for (int n = 0; n < Math.Min(10, commits.Count); n++)
     {
-
       last10.Add(commits[n]);
     }
 
-    writers[context.OutputFormat.ToLower()](last10, context.Output);
+    writers[context.OutputFormat.ToLowerInvariant()](last10, context.Output);
   }
 
   private static void WriteAsCsv(List<TestAnalysis> data, TextWriter writer)
