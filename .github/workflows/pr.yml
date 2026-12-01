@@ -27,4 +27,5 @@ jobs:
         run: dotnet build tests/Giana.Tests.slnx --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test tests/Giana.Tests.slnx --configuration Release --no-build --report-xunit-trx
+        working-directory: tests
+        run: dotnet test --configuration Release --no-build --report-xunit-trx
