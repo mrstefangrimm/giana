@@ -21,10 +21,10 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore test/Giana.Tests.slnx
+        run: dotnet restore tests/Giana.Tests.slnx
 
       - name: Build
-        run: dotnet build test/Giana.Tests.slnx --configuration Release --no-restore
+        run: dotnet build tests/Giana.Tests.slnx --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test test/Giana.Tests.slnx --configuration Release --no-build --report-xunit-trx
+        run: dotnet test tests/Giana.Tests.slnx --configuration Release --no-build --report-xunit-trx
