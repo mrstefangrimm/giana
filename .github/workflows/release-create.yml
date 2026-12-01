@@ -1,8 +1,13 @@
 name: Create Release
 
 on:
-  - push
-  - workflow_dispatch
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.2.3"
+        required: true
+        type: string
+        # Usage: zip -r ../YourApp-${{ inputs.tag }}.zip .
 
 permissions:
   contents: write
