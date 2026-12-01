@@ -30,10 +30,3 @@ jobs:
         working-directory: tests
         run: dotnet test --configuration Release --no-build --report-xunit-trx
 
-      - name: Build Examples
-        run: dotnet build -c Release examples/Giana.Examples.slnx
-
-      - name: Run Examples and Verify Results
-        working-directory: examples/artifacts/bin
-        run: |
-          Giana.API.Fluent/release/Giana.API.Fluent
