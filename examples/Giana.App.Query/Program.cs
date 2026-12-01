@@ -6,7 +6,7 @@ string gitExePath =
     ? @"C:\Program Files\Git\bin\git.exe"
     : "/usr/bin/git";
 
-// branch#url (main branch would be used if branch is not specified.
+// branch#url (main branch would be used if branch is not specified).
 const string gitRepository = "main#https://github.com/dotnet/wpf.git";
 
 var since = new DateTime(2024, 01, 01, 0, 0, 0, DateTimeKind.Utc);
@@ -26,3 +26,5 @@ var query = new Query
 var routine = query.CreateRoutine();
 
 await routine.ExecuteAsync(gitExePath, Console.Out, TimeSpan.FromSeconds(60));
+
+
