@@ -20,12 +20,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore
+      - name: Restore Tests
         run: dotnet restore tests/Giana.Tests.slnx
 
-      - name: Build
+      - name: Build Tests
         run: dotnet build tests/Giana.Tests.slnx --configuration Release --no-restore
 
-      - name: Run tests
+      - name: Run Tests
         working-directory: tests
         run: dotnet test --configuration Release --no-build --report-xunit-trx
+
+      - name: Build Examples
+        run: dotnet build -c Release examples/Giana.Examples.slnx
+
+      - name: Run Examples and Verify Results
+        working-directory: examples/artifacts/bin
+        run: |
+          Giana.API.Fluent/release/Giana.API.Fluent
