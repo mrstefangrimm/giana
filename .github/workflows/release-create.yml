@@ -25,7 +25,8 @@ jobs:
     - name: Set VERSION variable from path
       run: |
         echo "VERSION=${{ inputs.tag }}" >> $GITHUB_ENV
-        echo "${{ env.VERSION }}"
+        # Note: {{ env.VERSION }} is available in the subsequent steps
+        echo "$VERSION"
     - name: Publish
       run: |
         dotnet restore src/app/cmd/Giana.App.Cmd.csproj 
