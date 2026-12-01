@@ -7,7 +7,6 @@ on:
         description: "Release tag, for example 0.1.0"
         required: true
         type: string
-        # Usage: zip -r ../YourApp-${{ inputs.tag }}.zip .
 
 permissions:
   contents: write
@@ -26,7 +25,7 @@ jobs:
     - name: Set VERSION variable from path
       run: |
         echo "VERSION=${{ inputs.tag }}" >> $GITHUB_ENV
-        echo "$VERSION"
+        echo "${VERSION}"
     - name: Publish
       run: |
         dotnet restore src/app/cmd/Giana.App.Cmd.csproj 
