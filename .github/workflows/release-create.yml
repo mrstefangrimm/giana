@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example v1.2.3"
+        description: "Release tag, for example 0.1.0"
         required: true
         type: string
         # Usage: zip -r ../YourApp-${{ inputs.tag }}.zip .
@@ -25,8 +25,10 @@ jobs:
         dotnet-version: 10.0.x
     - name: Set VERSION variable from path
       run: |
-        echo "VERSION=0.0.12" >> $GITHUB_ENV
+        VERSION=${{ inputs.tag }}
         echo "${VERSION}"
+        echo "${VERSION}" >> $GITHUB_ENV
+        echo "${{ env.VERSION }} ${{ inputs.tag }}"
     - name: Publish
       run: |
         dotnet restore src/app/cmd/Giana.App.Cmd.csproj 
@@ -35,7 +37,7 @@ jobs:
       run: |
         cd publish
         chmod 774 ./Giana.App.Cmd.sh
-        zip -r ../giana-${VERSION}.zip .
+        zip -r ../giana-${{ env.VERSION }}.zip .
     - name: Create release
       uses: softprops/action-gh-release@v3
       with:
