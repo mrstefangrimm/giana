@@ -1,4 +1,4 @@
-name: Pull Request Tests
+name: Pull Request Examples
 
 on:
   pull_request:
