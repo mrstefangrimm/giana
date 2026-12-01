@@ -10,12 +10,16 @@ string gitExePath =
     : "/usr/bin/git";
 const string gitRepository = "https://github.com/dotnet/wpf.git";
 
+var since = new DateTime(2024, 01, 01, 0, 0, 0, DateTimeKind.Utc);
+var begin = new DateTime(2025, 01, 01, 0, 0, 0, DateTimeKind.Utc);
+var end = new DateTime(2025, 05, 31, 0, 0, 0, DateTimeKind.Utc);
+
 string tempClone = await Actions.CreateCloneFromUriAsync(gitExePath, gitRepository);
 string repoName = await Actions.RequestRepositoryNameAsync(gitExePath, tempClone);
 
-var records = await Actions.RequestGitLogAsync(gitExePath, repoName, tempClone);
+var records = await Actions.RequestGitLogAsync(gitExePath, repoName, tempClone, since);
 
-records = records.WithTimeRange(DateTime.Now.AddMonths(-6), DateTime.Now);
+records = records.WithTimeRange(begin, end);
 records = records.RenameAuthor("Thomas Goulet", "ThomasGoulet73");
 
 var authorRanking = AuthorRankingCalculations.CreateAuthorRankingSorted(records);
