@@ -26,6 +26,6 @@ jobs:
       - name: Execute Giana.API.Fluent and Verify Results
         working-directory: examples/artifacts/bin
         run: |
-          RESULT=$"(Giana.API.Fluent/release/Giana.API.Fluent)"
-          echo"$RESULT"
+          RESULT=$(./Giana.API.Fluent/release/Giana.API.Fluent)
+          echo "$RESULT"
 
