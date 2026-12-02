@@ -14,7 +14,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -32,7 +32,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -50,7 +50,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -68,7 +68,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -86,7 +86,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -104,7 +104,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -122,7 +122,7 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
     var routine = query.CreateRoutine();
     routine.Analyze(context);
@@ -140,9 +140,9 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "csv", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "csv", writer, CancellationToken.None);
 
-    var routine = query.CreateRoutine(_testAnalyzers);
+    var routine = query.CreateRoutine(TestAnalyzers);
     routine.Analyze(context);
 
     var result = writer.ToString();
@@ -158,9 +158,9 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "json", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "json", writer, CancellationToken.None);
 
-    var routine = query.CreateRoutine(_testAnalyzers);
+    var routine = query.CreateRoutine(TestAnalyzers);
     routine.Analyze(context);
 
     var result = writer.ToString();
@@ -176,9 +176,9 @@ public class RoutineTest : AppSharedTestBase
     query.OutputFormat = "csv";
 
     using var writer = new StringWriter();
-    var context = new Api.Analysis.ExecutionContext(_testRecords, _activeNames, "html", writer, CancellationToken.None);
+    var context = new Api.Analysis.ExecutionContext(TestRecords, ActiveNames, "html", writer, CancellationToken.None);
 
-    var routine = query.CreateRoutine(_testAnalyzers);
+    var routine = query.CreateRoutine(TestAnalyzers);
     routine.Analyze(context);
 
     var result = writer.ToString();

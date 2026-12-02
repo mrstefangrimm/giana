@@ -41,16 +41,16 @@ public class CalculationsTest : AppSharedTestBase
     query.TimeRanges = [
       new TimePeriod()
       {
-        Begin = DateTime.Parse("2024-12-20T18:00:00Z", _fmt), End =  DateTime.Parse("2024-12-20T20:00:00Z", _fmt)
+        Begin = DateTime.Parse("2024-12-20T18:00:00Z", Fmt), End =  DateTime.Parse("2024-12-20T20:00:00Z", Fmt)
       },
       new TimePeriod()
       {
-        Begin = DateTime.Parse("2025-02-01T00:00:00Z", _fmt), End =  DateTime.Parse("2025-02-10T10:00:00Z", _fmt)
+        Begin = DateTime.Parse("2025-02-01T00:00:00Z", Fmt), End =  DateTime.Parse("2025-02-10T10:00:00Z", Fmt)
       }];
 
     var routine = query.CreateRoutine();
 
-    var result = _testRecords.Where(x => routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End)).ToArray();
+    var result = TestRecords.Where(x => routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End)).ToArray();
 
     result
       .Should()
@@ -66,11 +66,11 @@ public class CalculationsTest : AppSharedTestBase
     query.Sources = ["https://test"];
     query.Analyzer = "file-ranking";
     query.OutputFormat = "csv";
-    query.CommitsSince = DateTime.Parse("2024-12-21T10:00:00Z", _fmt);
+    query.CommitsSince = DateTime.Parse("2024-12-21T10:00:00Z", Fmt);
 
     var routine = query.CreateRoutine();
 
-    var result = _testRecords.Where(x => x.Date > routine.CommitsSince).ToArray();
+    var result = TestRecords.Where(x => x.Date > routine.CommitsSince).ToArray();
 
     result
       .Should()
@@ -102,7 +102,7 @@ public class CalculationsTest : AppSharedTestBase
       OutputFormat = "csv"
     };
 
-    Assert.Throws<InvalidOperationException>(() => query.CreateRoutine(_testAnalyzers));
+    Assert.Throws<InvalidOperationException>(() => query.CreateRoutine(TestAnalyzers));
   }
 
   [Fact]
@@ -115,6 +115,6 @@ public class CalculationsTest : AppSharedTestBase
       OutputFormat = "yml"
     };
 
-    Assert.Throws<InvalidOperationException>(() => query.CreateRoutine(_testAnalyzers));
+    Assert.Throws<InvalidOperationException>(() => query.CreateRoutine(TestAnalyzers));
   }
 }

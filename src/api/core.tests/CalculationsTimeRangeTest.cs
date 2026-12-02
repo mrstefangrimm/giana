@@ -6,11 +6,11 @@ public class CalculationsTimeRangeTest : CalculationsTestBase
 {
   [Fact]
   public void WithTimeRange_BeginMinEndMax_ReturnsAllRecords()
-    => _testRecords.WithTimeRange(DateTime.MinValue, DateTime.MaxValue).Should().HaveCount(_testRecords.Count);
+    => TestRecords.WithTimeRange(DateTime.MinValue, DateTime.MaxValue).Should().HaveCount(TestRecords.Count);
 
   [Fact]
   public void WithTimeRange_BeginMinEndWithinRecords_ReturnsAllUntilEnd()
-    => _testRecords.WithTimeRange(DateTime.MinValue, DateTime.Parse("2024-12-21T11:00:00Z", _fmt))
+    => TestRecords.WithTimeRange(DateTime.MinValue, DateTime.Parse("2024-12-21T11:00:00Z", Fmt))
     .Should().Contain(item => item.Commit == "abc" || item.Commit == "bcd")
     .And.NotContain(item => item.Commit == "cde");
 }

@@ -19,7 +19,7 @@ public static class AuthorActivityCalculations
 
     var listOfWeeks = CreateListOfWeeks(firstCommitDate, lastCommitDate);
 
-    var authors = sortedRecords.OrderBy(rec => rec.Author).Select(rec => rec.Author).Distinct();
+    var authors = sortedRecords.OrderBy(rec => rec.Author, StringComparer.OrdinalIgnoreCase).Select(rec => rec.Author).Distinct();
 
     return CreateChartDataGrid(authors.ToImmutableList(), listOfWeeks, authorFileTouches);
   }

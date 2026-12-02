@@ -59,37 +59,37 @@ internal class ExcludeBuilder : ReductionBuilder, IExcludeBuilder
 {
   internal ExcludeBuilder(IImmutableList<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal ExcludeBuilder(LazyRecords<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal ExcludeBuilder(Reduction query)
   {
-    _query = query;
+    Query = query;
   }
 
   public IExcludeNameBuilder Name(Regex name)
   {
-    return new ExcludeNameBuilder(_query, name);
+    return new ExcludeNameBuilder(Query, name);
   }
 
   public IExcludeCommitBuilder Commit(string commit)
   {
-    return new ExcludeCommitBuilder(_query, commit);
+    return new ExcludeCommitBuilder(Query, commit);
   }
 
   public IExcludeAuthorBuilder Author(string author)
   {
-    return new ExcludeAuthorBuilder(_query, author);
+    return new ExcludeAuthorBuilder(Query, author);
   }
 
   public IExcludeMessageBuilder Message(Regex message)
   {
-    return new ExcludeMessageBuilder(_query, message);
+    return new ExcludeMessageBuilder(Query, message);
   }
 }
 
@@ -97,49 +97,49 @@ internal class ExcludeNameBuilder : ReductionBuilder, IExcludeNameBuilder
 {
   internal ExcludeNameBuilder(Reduction query, Regex name)
   {
-    _query = query;
-    _query.ExcludeNames.Add(name);
+    Query = query;
+    Query.ExcludeNames.Add(name);
   }
 
   public IExcludeNameBuilder And(Regex name)
   {
-    _query.ExcludeNames.Add(name);
+    Query.ExcludeNames.Add(name);
     return this;
   }
 
-  public IExcludeNameBuilder Name(Regex name) => new ExcludeNameBuilder(_query, name);
-  public IExcludeCommitBuilder Commit(string commit) => new ExcludeCommitBuilder(_query, commit);
-  public IExcludeAuthorBuilder Author(string author) => new ExcludeAuthorBuilder(_query, author);
-  public IExcludeMessageBuilder Message(Regex message) => new ExcludeMessageBuilder(_query, message);
+  public IExcludeNameBuilder Name(Regex name) => new ExcludeNameBuilder(Query, name);
+  public IExcludeCommitBuilder Commit(string commit) => new ExcludeCommitBuilder(Query, commit);
+  public IExcludeAuthorBuilder Author(string author) => new ExcludeAuthorBuilder(Query, author);
+  public IExcludeMessageBuilder Message(Regex message) => new ExcludeMessageBuilder(Query, message);
 }
 
 internal class ExcludeCommitBuilder : ReductionBuilder, IExcludeCommitBuilder
 {
   internal ExcludeCommitBuilder(Reduction query, string commit)
   {
-    _query = query;
-    _query.ExcludeCommits.Add(commit);
+    Query = query;
+    Query.ExcludeCommits.Add(commit);
   }
 
   public IExcludeCommitBuilder And(string commit)
   {
-    _query.ExcludeCommits.Add(commit);
+    Query.ExcludeCommits.Add(commit);
     return this;
   }
 
   public IExcludeNameBuilder Name(Regex name)
   {
-    return new ExcludeNameBuilder(_query, name);
+    return new ExcludeNameBuilder(Query, name);
   }
 
   public IExcludeAuthorBuilder Author(string author)
   {
-    return new ExcludeAuthorBuilder(_query, author);
+    return new ExcludeAuthorBuilder(Query, author);
   }
 
   public IExcludeMessageBuilder Message(Regex message)
   {
-    return new ExcludeMessageBuilder(_query, message);
+    return new ExcludeMessageBuilder(Query, message);
   }
 }
 
@@ -147,29 +147,29 @@ internal class ExcludeAuthorBuilder : ReductionBuilder, IExcludeAuthorBuilder
 {
   internal ExcludeAuthorBuilder(Reduction query, string author)
   {
-    _query = query;
-    _query.ExcludeAuthors.Add(author);
+    Query = query;
+    Query.ExcludeAuthors.Add(author);
   }
 
   public IExcludeAuthorBuilder And(string author)
   {
-    _query.ExcludeAuthors.Add(author);
+    Query.ExcludeAuthors.Add(author);
     return this;
   }
 
   public IExcludeNameBuilder Name(Regex name)
   {
-    return new ExcludeNameBuilder(_query, name);
+    return new ExcludeNameBuilder(Query, name);
   }
 
   public IExcludeCommitBuilder Commit(string commit)
   {
-    return new ExcludeCommitBuilder(_query, commit);
+    return new ExcludeCommitBuilder(Query, commit);
   }
 
   public IExcludeMessageBuilder Message(Regex message)
   {
-    return new ExcludeMessageBuilder(_query, message);
+    return new ExcludeMessageBuilder(Query, message);
   }
 }
 
@@ -177,17 +177,17 @@ internal class ExcludeMessageBuilder : ReductionBuilder, IExcludeMessageBuilder
 {
   internal ExcludeMessageBuilder(Reduction query, Regex message)
   {
-    _query = query;
-    _query.ExcludeMessages.Add(message);
+    Query = query;
+    Query.ExcludeMessages.Add(message);
   }
 
   public IExcludeMessageBuilder And(Regex message)
   {
-    _query.ExcludeMessages.Add(message);
+    Query.ExcludeMessages.Add(message);
     return this;
   }
 
-  public IExcludeNameBuilder Name(Regex name) => new ExcludeNameBuilder(_query, name);
-  public IExcludeCommitBuilder Commit(string commit) => new ExcludeCommitBuilder(_query, commit);
-  public IExcludeAuthorBuilder Author(string author) => new ExcludeAuthorBuilder(_query, author);
+  public IExcludeNameBuilder Name(Regex name) => new ExcludeNameBuilder(Query, name);
+  public IExcludeCommitBuilder Commit(string commit) => new ExcludeCommitBuilder(Query, commit);
+  public IExcludeAuthorBuilder Author(string author) => new ExcludeAuthorBuilder(Query, author);
 }

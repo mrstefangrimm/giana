@@ -16,22 +16,22 @@ internal class RenameBuilder : ReductionBuilder, IRenameBuilder
 {
   internal RenameBuilder(IImmutableList<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal RenameBuilder(LazyRecords<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal RenameBuilder(Reduction query)
   {
-    _query = query;
+    Query = query;
   }
 
   public IRenameBuilder Author(string to, string from)
   {
-    _query.RenameAuthors.Add((to, from));
+    Query.RenameAuthors.Add((to, from));
     return this;
   }
 

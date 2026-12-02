@@ -7,8 +7,8 @@ public class FluentCombinedTest : FluentTestBase
 {
   [Fact]
   public void TimeRange_Elements_ReturnsSecondCommitElements()
-    => _testRecords
-    .TimeRange().In(DateTime.Parse("2024-12-20T19:35:00Z", _fmt), DateTime.Parse("2024-12-21T18:00:00Z", _fmt))
+    => TestRecords
+    .TimeRange().In(DateTime.Parse("2024-12-20T19:35:00Z", Fmt), DateTime.Parse("2024-12-21T18:00:00Z", Fmt))
     .Elements().In(4, 2)
     .Build()
     .Should().Contain(x => x.Message == "Second commit.")
@@ -16,9 +16,9 @@ public class FluentCombinedTest : FluentTestBase
 
   [Fact]
   public void TimeRange_RenameAndExclude_ReturnsSecondCommitElements()
-    => _testRecords
+    => TestRecords
     .TimeRange()
-    .In(DateTime.Parse("2024-12-20T19:35:00Z", _fmt), DateTime.Parse("2024-12-21T18:00:00Z", _fmt))
+    .In(DateTime.Parse("2024-12-20T19:35:00Z", Fmt), DateTime.Parse("2024-12-21T18:00:00Z", Fmt))
     .Rename().Author("John", "Joe")
     .Exclude().Author("John")
     .Build()
@@ -27,7 +27,7 @@ public class FluentCombinedTest : FluentTestBase
 
   [Fact]
   public void Include_Elements_ReturnsSecondCommitFirstElement()
-    => _testRecords
+    => TestRecords
     .Include().Commit("bcd")
     .Elements().In(0, 1)
     .Build()

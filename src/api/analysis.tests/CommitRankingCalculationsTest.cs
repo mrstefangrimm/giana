@@ -7,7 +7,7 @@ public class CommitRankingCalculationsTest : CalculationsTestBase
   [Fact]
   public void CreateCommitRankingSorted_WithTestRecords_SortedByCommittedFilesDescendng()
   {
-    var result = _testRecords.CreateCommitRankingSorted();
+    var result = TestRecords.CreateCommitRankingSorted();
     Assert.Equal(6, result.First().CommittedFiles);
     Assert.Equal(3, result.Second().CommittedFiles);
     Assert.Equal(3, result.Third().CommittedFiles);

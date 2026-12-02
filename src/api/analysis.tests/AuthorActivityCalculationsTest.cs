@@ -7,7 +7,7 @@ public class AuthorActivityCalculationsTest : CalculationsTestBase
   [Fact]
   public void CreateActivityChartAsCsv_WithTestRecords_CsvLinesAreReturned()
   {
-    var lines = _testRecords.CreateActivityChartAsCsv();
+    var lines = TestRecords.CreateActivityChartAsCsv();
     Assert.Equal("2024-51", lines.First().Split(',').Second());
     Assert.Equal("2025-05", lines.First().Split(',').Last());
     Assert.Equal("Anna", lines.Second().Split(',').First());

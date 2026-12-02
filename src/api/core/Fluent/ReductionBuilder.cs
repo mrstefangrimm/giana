@@ -41,14 +41,14 @@ public interface IReductionBuilder
 
 internal class ReductionBuilder : IReductionBuilder
 {
-  protected Reduction _query;
+  protected Reduction Query;
 
   public ImmutableList<GitLogRecord> Build()
   {
-    ImmutableList<GitLogRecord> reducedList = _query.LazyRecords.Value
-      .Where(item => _query.TimePeriods.Count == 0 || _query.TimePeriods.Any(tp => tp.Begin <= item.Date && item.Date <= tp.End)).ToImmutableList();
+    ImmutableList<GitLogRecord> reducedList = Query.LazyRecords.Value
+      .Where(item => Query.TimePeriods.Count == 0 || Query.TimePeriods.Any(tp => tp.Begin <= item.Date && item.Date <= tp.End)).ToImmutableList();
 
-    foreach (var renameItem in _query.RenameAuthors)
+    foreach (var renameItem in Query.RenameAuthors)
     {
       reducedList = reducedList.Select(rec => new GitLogRecord(
         Author: rec.Author == renameItem.From ? renameItem.To : rec.Author,
@@ -60,28 +60,28 @@ internal class ReductionBuilder : IReductionBuilder
     }
 
     var includedNames = reducedList.Where(item =>
-      _query.IncludeNames.Count == 0 || _query.IncludeNames.Any(regex => regex.IsMatch(item.Name)));
+      Query.IncludeNames.Count == 0 || Query.IncludeNames.Any(regex => regex.IsMatch(item.Name)));
 
     var includedNamesAndCommits = includedNames.Where(item =>
-      _query.IncludeCommits.Count == 0 || _query.IncludeCommits.Contains(item.Commit));
+      Query.IncludeCommits.Count == 0 || Query.IncludeCommits.Contains(item.Commit));
 
     var includedNamesAndCommitsAndAuthors = includedNamesAndCommits.Where(item =>
-      _query.IncludeAuthors.Count == 0 || _query.IncludeAuthors.Contains(item.Author));
+      Query.IncludeAuthors.Count == 0 || Query.IncludeAuthors.Contains(item.Author));
 
     var includedNamesAndCommitsAndAuthorsAndMessages = includedNamesAndCommitsAndAuthors.Where(item =>
-      _query.IncludeMessages.Count == 0 || _query.IncludeMessages.Any(regex => regex.IsMatch(item.Message))).ToArray();
+      Query.IncludeMessages.Count == 0 || Query.IncludeMessages.Any(regex => regex.IsMatch(item.Message))).ToArray();
 
     var excluded = includedNamesAndCommitsAndAuthorsAndMessages.Where(item =>
-    _query.ExcludeNames.Any(regex => regex.IsMatch(item.Name)) ||
-      _query.ExcludeCommits.Contains(item.Commit) ||
-      _query.ExcludeAuthors.Contains(item.Author) ||
-      _query.ExcludeMessages.Any(regex => regex.IsMatch(item.Message)));
+    Query.ExcludeNames.Any(regex => regex.IsMatch(item.Name)) ||
+      Query.ExcludeCommits.Contains(item.Commit) ||
+      Query.ExcludeAuthors.Contains(item.Author) ||
+      Query.ExcludeMessages.Any(regex => regex.IsMatch(item.Message)));
 
     var includedAndExcluded = includedNamesAndCommitsAndAuthorsAndMessages.Except(excluded).ToImmutableList();
 
-    if (_query.Elements.Any())
+    if (Query.Elements.Any())
     {
-      return includedAndExcluded.Skip(_query.Elements.First().StartPosition).Take(_query.Elements.First().Count).ToImmutableList();
+      return includedAndExcluded.Skip(Query.Elements.First().StartPosition).Take(Query.Elements.First().Count).ToImmutableList();
     }
 
     return includedAndExcluded;
@@ -99,21 +99,21 @@ internal class ReductionBuilder : IReductionBuilder
 
   public IRenameBuilder Rename()
   {
-    return new RenameBuilder(_query);
+    return new RenameBuilder(Query);
   }
 
   public IExcludeBuilder Exclude()
   {
-    return new ExcludeBuilder(_query);
+    return new ExcludeBuilder(Query);
   }
 
   public IIncludeBuilder Include()
   {
-    return new IncludeBuilder(_query);
+    return new IncludeBuilder(Query);
   }
 
   public IElementsRangeBuilder Elements()
   {
-    return new ElementsRangeBuilder(_query);
+    return new ElementsRangeBuilder(Query);
   }
 }

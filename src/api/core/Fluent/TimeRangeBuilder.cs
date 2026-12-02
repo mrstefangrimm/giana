@@ -18,22 +18,22 @@ internal class TimeRangeBuilder : ReductionBuilder, ITimeRangeBuilder
 {
   internal TimeRangeBuilder(IImmutableList<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal TimeRangeBuilder(LazyRecords<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal TimeRangeBuilder(Reduction query)
   {
-    _query = query;
+    Query = query;
   }
 
   public ITimeRangeBuilder In(DateTime begin, DateTime end)
   {
-    _query.TimePeriods.Add((begin, end));
+    Query.TimePeriods.Add((begin, end));
     return this;
   }
 

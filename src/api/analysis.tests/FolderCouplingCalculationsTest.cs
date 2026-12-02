@@ -7,7 +7,7 @@ public class FolderCouplingCalculationsTest : CalculationsTestBase
   [Fact]
   public void CreateFolderCouplingList_WithTestRecords_CouplingCountIsCorrect()
   {
-    var result = _testRecords.CreateFolderCouplingList(_activeNames);
+    var result = TestRecords.CreateFolderCouplingList(ActiveNames);
     Assert.Equal(5, result.Count()); // 5 folders
 
     var root = result.First(x => x.FolderName == string.Empty);
@@ -16,7 +16,7 @@ public class FolderCouplingCalculationsTest : CalculationsTestBase
     Assert.Equal(0, root.CouplingCount); // root folder has 100% cohesion
 
     var properties = result.First(x => x.FolderName == "Properties/");
-    Assert.Equal(0, properties.CohesionCount); // Properties has only has one file, the cohesion is 0.
+    Assert.Equal(0, properties.CohesionCount); // Properties has only one file, the cohesion is 0.
     Assert.Equal(1, properties.CouplingCount); // launchSettings.json was changed once.
 
     var folder1 = result.First(x => x.FolderName == "Folder1/");

@@ -7,7 +7,7 @@ public class FileRankingCalculationsTest : CalculationsTestBase
   [Fact]
   public void CreateFileRankingSorted_WithTestRecords_SortedByChangeCountDescendng()
   {
-    var result = _testRecords.CreateFileRankingSorted();
+    var result = TestRecords.CreateFileRankingSorted();
     Assert.Equal("Readme.md", result.First().Name);
     Assert.Equal(3, result.First().ChangeCount);
     Assert.Equal("Folder1/File1A.cs", result.Second().Name);
