@@ -75,3 +75,18 @@ jobs:
             echo "  RESULT=${RESULT//$'\n'/}"
             exit 1
           fi
+
+      - name: Execute Giana.App.CustomAnalyzer and compare results
+        working-directory: examples/artifacts/bin
+        run: |
+          RESULT=$(./Giana.App.CustomAnalyzer/release/Giana.App.CustomAnalyzer)
+          RESULT=${RESULT//$'\n'/}
+          
+          if [ "$RESULT" = "$EXPECTED" ]; then
+            echo "Outputs match"
+          else
+            echo "Outputs differ:"
+            echo "  EXPECTED=$${EXPECTED//$'\n'/}"
+            echo "  RESULT=${RESULT//$'\n'/}"
+            exit 1
+          fi
