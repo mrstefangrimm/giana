@@ -23,9 +23,25 @@ jobs:
       - name: Build Examples
         run: dotnet build -c Release examples/Giana.Examples.slnx
 
-      - name: Execute Giana.API.Fluent and Verify Results
+      - name: Execute Giana.API.Fluent and store results
         working-directory: examples/artifacts/bin
         run: |
           RESULT=$(./Giana.API.Fluent/release/Giana.API.Fluent)
           echo "$RESULT"
+          echo "EXPECTED=$RESULT" >> "$GITHUB_ENV"
 
+      - name: Execute Giana.Api.Fluent.Lazy and compare results
+        working-directory: examples/artifacts/bin
+        run: |
+          RESULT=$(./Giana.Api.Fluent.Lazy/release/Giana.Api.Fluent.Lazy)
+          
+          if [ "$RESULT" = "$EXPECTED" ]; then
+            echo "Outputs match"
+          else
+            echo "Outputs differ:"
+            echo "  EXPECTED=$${EXPECTED//$'\n'/}"
+            echo "  RESULT=${RESULT//$'\n'/}"
+            exit 1
+          fi
+
+          
