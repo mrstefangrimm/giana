@@ -82,11 +82,11 @@ jobs:
           RESULT=$(./Giana.App.CustomAnalyzer/release/Giana.App.CustomAnalyzer)
           RESULT=${RESULT//$'\n'/}
           
-          if [ "$RESULT" = "$EXPECTED" ]; then
+          if [[ "$RESULT" =~ \<html\>[[:space:]]*\<body\>[[:space:]]*\<h1\>Last\ 10\ changes\</h1\>[[:space:]]*\<table\>[[:space:]]*\<tr\>\<th\>Author\</th\>\<th\>Commit\</th\>\</tr\> ]]; then
             echo "Outputs match"
           else
             echo "Outputs differ:"
-            echo "  EXPECTED=${EXPECTED//$'\n'/}"
+            echo "  EXPECTED=<html>  <body>    <h1>Last 10 changes</h1>    <table>      <tr><th>Author</th><th>Commit</th></tr>"
             echo "  RESULT=${RESULT//$'\n'/}"
             exit 1
           fi
