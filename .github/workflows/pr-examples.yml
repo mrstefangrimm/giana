@@ -76,14 +76,14 @@ jobs:
             exit 1
           fi
 
-      - name: Execute Giana.App.CustomAnalyzer and compare results
+      - name: Execute Giana.App.CustomAnalyzer and check output
         working-directory: examples/artifacts/bin
         run: |
           RESULT=$(./Giana.App.CustomAnalyzer/release/Giana.App.CustomAnalyzer)
           RESULT=${RESULT//$'\n'/}
           
           if [[ "$RESULT" =~ \<html\>[[:space:]]*\<body\>[[:space:]]*\<h1\>Last\ 10\ changes\</h1\>[[:space:]]*\<table\>[[:space:]]*\<tr\>\<th\>Author\</th\>\<th\>Commit\</th\>\</tr\> ]]; then
-            echo "Outputs match"
+            echo "Outputs as expected"
           else
             echo "Outputs differ:"
             echo "  EXPECTED=<html>  <body>    <h1>Last 10 changes</h1>    <table>      <tr><th>Author</th><th>Commit</th></tr>"
