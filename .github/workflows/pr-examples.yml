@@ -26,10 +26,14 @@ jobs:
       - name: Execute Giana.API.Fluent and store results
         working-directory: examples/artifacts/bin
         run: |
+          ls /tmp
           RESULT=$(./Giana.API.Fluent/release/Giana.API.Fluent)
           echo "$RESULT"
           RESULT=${RESULT//$'\n'/}
           echo "EXPECTED=$RESULT" >> "$GITHUB_ENV"
+          ls /tmp
+
+          
 
       - name: Execute Giana.Api.Fluent.Lazy and compare results
         working-directory: examples/artifacts/bin
