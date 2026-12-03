@@ -26,14 +26,21 @@ jobs:
       - name: Execute Giana.API.Fluent and store results
         working-directory: examples/artifacts/bin
         run: |
-          ls /tmp
+          TEMPFOLDERS=$(find /tmp -mindepth 1 -maxdepth 1 -type d | wc -l)
           RESULT=$(./Giana.API.Fluent/release/Giana.API.Fluent)
           echo "$RESULT"
           RESULT=${RESULT//$'\n'/}
           echo "EXPECTED=$RESULT" >> "$GITHUB_ENV"
-          ls /tmp
+          lTEMPFOLDERS_AFTER=$(find /tmp -mindepth 1 -maxdepth 1 -type d | wc -l)
 
-          
+          if [ "$TEMPFOLDERS" = "$lTEMPFOLDERS_AFTER" ]; then
+            echo "Temp folder clean"
+          else
+            echo "Temp folders count differs:"
+            echo "  Before=$TEMPFOLDERS"
+            echo "  After=$lTEMPFOLDERS_AFTER"
+            exit 1
+          fi          
 
       - name: Execute Giana.Api.Fluent.Lazy and compare results
         working-directory: examples/artifacts/bin
