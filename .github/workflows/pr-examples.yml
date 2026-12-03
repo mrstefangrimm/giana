@@ -27,9 +27,9 @@ jobs:
         working-directory: examples/artifacts/bin
         run: |
 
-          export TMPDIR="$(pwd)/tmp"
-          
+          export TMPDIR="$(pwd)/tmp"          
           mkdir "$TMPDIR"
+          dotnet build -c Release examples/Giana.Examples.slnx
           #TEMPFOLDERS=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
           
           
