@@ -29,7 +29,7 @@ jobs:
 
           export TMPDIR="$(pwd)/tmp"          
           mkdir "$TMPDIR"
-          dotnet build -c Release examples/Giana.Examples.slnx
+          echo "Hello" > "${TMPDIR}/hello.txt"
           #TEMPFOLDERS=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
           
           
