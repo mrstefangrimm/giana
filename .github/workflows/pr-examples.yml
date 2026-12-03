@@ -26,13 +26,18 @@ jobs:
       - name: Execute Giana.API.Fluent and store results
         working-directory: examples/artifacts/bin
         run: |
-          TEMPFOLDERS=$(find /tmp -mindepth 1 -maxdepth 1 -type d | wc -l)
+          mkdir /tmptmp
+          TEMPFOLDERS=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
+          export TEMPDIR=/tmptmp
+          
           RESULT=$(./Giana.API.Fluent/release/Giana.API.Fluent)
           echo "$RESULT"
           RESULT=${RESULT//$'\n'/}
           echo "EXPECTED=$RESULT" >> "$GITHUB_ENV"
-          lTEMPFOLDERS_AFTER=$(find /tmp -mindepth 1 -maxdepth 1 -type d | wc -l)
+          lTEMPFOLDERS_AFTER=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
 
+          ls /tmptmp
+          
           if [ "$TEMPFOLDERS" = "$lTEMPFOLDERS_AFTER" ]; then
             echo "Temp folder clean"
           else
