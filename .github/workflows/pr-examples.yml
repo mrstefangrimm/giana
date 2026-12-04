@@ -26,34 +26,30 @@ jobs:
       - name: Execute Giana.API.Fluent and store results
         working-directory: examples/artifacts/bin
         run: |
-
-          export TMPDIR="$(pwd)/tmp"          
+          export TMPDIR="$(pwd)/tmp"
           mkdir "$TMPDIR"
-          #echo "Hello" > "${TMPDIR}/hello.txt"
-          #TEMPFOLDERS=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
-          
           
           RESULT=$(./Giana.API.Fluent/release/Giana.API.Fluent)
           echo "$RESULT"
           RESULT=${RESULT//$'\n'/}
           echo "EXPECTED=$RESULT" >> "$GITHUB_ENV"
-          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
-
-          ls "$TMPDIR"
           
+          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
           if [ "0" = "$TEMPFOLDERS_AFTER" ]; then
-            echo "Temp folder clean"
+            echo "Temp folder is clean"
           else
-            echo "Temp folder not cleaned up"
-            echo "  Before=$TEMPFOLDERS"
-            ls "$TMPDIR"
+            echo "Temp folder is not cleaned up"
             echo "  After=$TEMPFOLDERS_AFTER"
+            ls "$TMPDIR"
             exit 1
-          fi          
+          fi
 
       - name: Execute Giana.Api.Fluent.Lazy and compare results
         working-directory: examples/artifacts/bin
         run: |
+          export TMPDIR="$(pwd)/tmp"
+          mkdir "$TMPDIR"
+          
           RESULT=$(./Giana.Api.Fluent.Lazy/release/Giana.Api.Fluent.Lazy)
           RESULT=${RESULT//$'\n'/}
           
@@ -66,9 +62,22 @@ jobs:
             exit 1
           fi
 
+          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
+          if [ "0" = "$TEMPFOLDERS_AFTER" ]; then
+            echo "Temp folder is clean"
+          else
+            echo "Temp folder is not cleaned up"
+            echo "  After=$TEMPFOLDERS_AFTER"
+            ls "$TMPDIR"
+            exit 1
+          fi
+
       - name: Execute Giana.Api.Functional and compare results
         working-directory: examples/artifacts/bin
         run: |
+          export TMPDIR="$(pwd)/tmp"
+          mkdir "$TMPDIR"
+          
           RESULT=$(./Giana.Api.Functional/release/Giana.Api.Functional)
           RESULT=${RESULT//$'\n'/}
           
@@ -81,9 +90,22 @@ jobs:
             exit 1
           fi
 
+          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
+          if [ "0" = "$TEMPFOLDERS_AFTER" ]; then
+            echo "Temp folder is clean"
+          else
+            echo "Temp folder is not cleaned up"
+            echo "  After=$TEMPFOLDERS_AFTER"
+            ls "$TMPDIR"
+            exit 1
+          fi
+
       - name: Execute Giana.App.Query and compare results
         working-directory: examples/artifacts/bin
         run: |
+          export TMPDIR="$(pwd)/tmp"
+          mkdir "$TMPDIR"
+          
           RESULT=$(./Giana.App.Query/release/Giana.App.Query)
           RESULT=${RESULT//$'\n'/}
           
@@ -96,9 +118,22 @@ jobs:
             exit 1
           fi
 
+          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
+          if [ "0" = "$TEMPFOLDERS_AFTER" ]; then
+            echo "Temp folder is clean"
+          else
+            echo "Temp folder is not cleaned up"
+            echo "  After=$TEMPFOLDERS_AFTER"
+            ls "$TMPDIR"
+            exit 1
+          fi
+
       - name: Execute Giana.App.CustomAnalyzer and check output
         working-directory: examples/artifacts/bin
         run: |
+          export TMPDIR="$(pwd)/tmp"
+          mkdir "$TMPDIR"
+          
           RESULT=$(./Giana.App.CustomAnalyzer/release/Giana.App.CustomAnalyzer)
           RESULT=${RESULT//$'\n'/}
           
@@ -108,5 +143,15 @@ jobs:
             echo "Outputs differ:"
             echo "  EXPECTED=<html>  <body>    <h1>Last 10 changes</h1>    <table>      <tr><th>Author</th><th>Commit</th></tr>"
             echo "  RESULT=${RESULT//$'\n'/}"
+            exit 1
+          fi
+
+          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
+          if [ "0" = "$TEMPFOLDERS_AFTER" ]; then
+            echo "Temp folder is clean"
+          else
+            echo "Temp folder is not cleaned up"
+            echo "  After=$TEMPFOLDERS_AFTER"
+            ls "$TMPDIR"
             exit 1
           fi
