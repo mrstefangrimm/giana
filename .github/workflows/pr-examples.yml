@@ -29,7 +29,7 @@ jobs:
 
           export TMPDIR="$(pwd)/tmp"          
           mkdir "$TMPDIR"
-          echo "Hello" > "${TMPDIR}/hello.txt"
+          #echo "Hello" > "${TMPDIR}/hello.txt"
           #TEMPFOLDERS=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
           
           
@@ -37,16 +37,17 @@ jobs:
           echo "$RESULT"
           RESULT=${RESULT//$'\n'/}
           echo "EXPECTED=$RESULT" >> "$GITHUB_ENV"
-          #lTEMPFOLDERS_AFTER=$(find /tmptmp -mindepth 1 -maxdepth 1 -type d | wc -l)
+          TEMPFOLDERS_AFTER=$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d | wc -l)
 
           ls "$TMPDIR"
           
-          if [ "$TEMPFOLDERS" = "$lTEMPFOLDERS_AFTER" ]; then
+          if [ "0" = "$lTEMPFOLDERS_AFTER" ]; then
             echo "Temp folder clean"
           else
-            echo "Temp folders count differs:"
+            echo "Temp folder not cleaned up"
             echo "  Before=$TEMPFOLDERS"
             echo "  After=$lTEMPFOLDERS_AFTER"
+            ls "$TMPDIR"
             exit 1
           fi          
 
