@@ -41,13 +41,13 @@ jobs:
 
           ls "$TMPDIR"
           
-          if [ "0" = "$lTEMPFOLDERS_AFTER" ]; then
+          if [ "0" = "$TEMPFOLDERS_AFTER" ]; then
             echo "Temp folder clean"
           else
             echo "Temp folder not cleaned up"
             echo "  Before=$TEMPFOLDERS"
-            echo "  After=$lTEMPFOLDERS_AFTER"
             ls "$TMPDIR"
+            echo "  After=$TEMPFOLDERS_AFTER"
             exit 1
           fi          
 
