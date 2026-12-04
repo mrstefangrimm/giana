@@ -21,7 +21,7 @@ public static class TestAnalyzerActions
     };
 
     var data = new TestAnalysis("p1", "p2");
-    writers[context.OutputFormat.ToLower()](data, context.Output);
+    writers[context.OutputFormat.ToLowerInvariant()](data, context.Output);
   }
 
   private static void WriteAsCsv(TestAnalysis data, TextWriter writer)

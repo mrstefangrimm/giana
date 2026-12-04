@@ -11,22 +11,22 @@ internal class ElementsRangeBuilder : ReductionBuilder, IElementsRangeBuilder
 {
   internal ElementsRangeBuilder(IImmutableList<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal ElementsRangeBuilder(LazyRecords<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal ElementsRangeBuilder(Reduction query)
   {
-    _query = query;
+    Query = query;
   }
 
   public IReductionBuilder In(int startPosition, int count)
   {
-    _query.Elements.Add((startPosition, count));
+    Query.Elements.Add((startPosition, count));
     return this;
   }
 }

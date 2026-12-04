@@ -7,7 +7,7 @@ public class ProjectCouplingCalculationsTest : CalculationsTestBase
   [Fact]
   public void CreateProjectCouplingList_WithTestRecords_CouplingCountIsCorrect()
   {
-    var result = _testRecords.CreateProjectCouplingList(_activeNames);
+    var result = TestRecords.CreateProjectCouplingList(ActiveNames);
     Assert.Equal(2, result.Count()); // 2 projects
 
     var folder1Csproj = result.First(x => x.ProjectName == "Folder1/Folder1.csproj");

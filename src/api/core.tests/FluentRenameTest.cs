@@ -7,7 +7,7 @@ public class FluentRenameTest : FluentTestBase
 {
   [Fact]
   public void RenameAuthor_KnownAuthors_ChangesAuthorsRecords()
-    => _testRecords
+    => TestRecords
     .Rename()
     .Author("Anna", "Joe")
     .Build()
@@ -15,7 +15,7 @@ public class FluentRenameTest : FluentTestBase
 
   [Fact]
   public void RenameAuthor_UnknownNewAuthor_RenamesCurrentAuthorsRecords()
-    => _testRecords
+    => TestRecords
     .Rename()
     .Author("Jim", "Joe")
     .Build()
@@ -23,7 +23,7 @@ public class FluentRenameTest : FluentTestBase
 
   [Fact]
   public void RenameAuthor_UnknownAuthor_ReturnsCurrentAuthorsRecords()
-    => _testRecords
+    => TestRecords
     .Rename()
     .Author("Anna", "Jim")
     .Build()

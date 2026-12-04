@@ -59,97 +59,97 @@ internal class IncludeBuilder : ReductionBuilder, IIncludeBuilder
 {
   internal IncludeBuilder(IImmutableList<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal IncludeBuilder(LazyRecords<GitLogRecord> records)
   {
-    _query = Reduction.CreateEmpty(records);
+    Query = Reduction.CreateEmpty(records);
   }
 
   internal IncludeBuilder(Reduction query)
   {
-    _query = query;
+    Query = query;
   }
 
-  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(_query, name);
-  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(_query, commit);
-  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(_query, author);
-  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(_query, message);
+  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(Query, name);
+  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(Query, commit);
+  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(Query, author);
+  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(Query, message);
 }
 
 internal class IncludeNameBuilder : ReductionBuilder, IIncludeNameBuilder
 {
   internal IncludeNameBuilder(Reduction query, Regex name)
   {
-    _query = query;
-    _query.IncludeNames.Add(name);
+    Query = query;
+    Query.IncludeNames.Add(name);
   }
 
   public IIncludeNameBuilder And(Regex name)
   {
-    _query.IncludeNames.Add(name);
+    Query.IncludeNames.Add(name);
     return this;
   }
 
-  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(_query, commit);
-  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(_query, author);
-  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(_query, message);
+  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(Query, commit);
+  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(Query, author);
+  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(Query, message);
 }
 
 internal class IncludeCommitBuilder : ReductionBuilder, IIncludeCommitBuilder
 {
   internal IncludeCommitBuilder(Reduction query, string commit)
   {
-    _query = query;
-    _query.IncludeCommits.Add(commit);
+    Query = query;
+    Query.IncludeCommits.Add(commit);
   }
 
   public IIncludeCommitBuilder And(string commit)
   {
-    _query.IncludeCommits.Add(commit);
+    Query.IncludeCommits.Add(commit);
     return this;
   }
 
-  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(_query, name);
-  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(_query, author);
-  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(_query, message);
+  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(Query, name);
+  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(Query, author);
+  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(Query, message);
 }
 
 internal class IncludeAuthorBuilder : ReductionBuilder, IIncludeAuthorBuilder
 {
   internal IncludeAuthorBuilder(Reduction query, string author)
   {
-    _query = query;
-    _query.IncludeAuthors.Add(author);
+    Query = query;
+    Query.IncludeAuthors.Add(author);
   }
 
   public IIncludeAuthorBuilder And(string author)
   {
-    _query.IncludeAuthors.Add(author);
+    Query.IncludeAuthors.Add(author);
     return this;
   }
 
-  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(_query, name);
-  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(_query, commit);
-  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(_query, message);
+  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(Query, name);
+  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(Query, commit);
+  public IIncludeMessageBuilder Message(Regex message) => new IncludeMessageBuilder(Query, message);
 }
 
 internal class IncludeMessageBuilder : ReductionBuilder, IIncludeMessageBuilder
 {
   internal IncludeMessageBuilder(Reduction query, Regex message)
   {
-    _query = query;
-    _query.IncludeMessages.Add(message);
+    Query = query;
+    Query.IncludeMessages.Add(message);
   }
 
   public IIncludeMessageBuilder And(Regex message)
   {
-    _query.IncludeMessages.Add(message);
+    Query.IncludeMessages.Add(message);
     return this;
   }
 
-  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(_query, name);
-  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(_query, commit);
-  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(_query, author);
+  public IIncludeNameBuilder Name(Regex name) => new IncludeNameBuilder(Query, name);
+  public IIncludeCommitBuilder Commit(string commit) => new IncludeCommitBuilder(Query, commit);
+  public IIncludeAuthorBuilder Author(string author) => new IncludeAuthorBuilder(Query, author);
 }

@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-const string GitExePathEnvName = "GitExePath";
+const string gitExePathEnvName = "GitExePath";
 
 var cmdLineArgs = Environment.GetCommandLineArgs().ToList();
 
@@ -22,20 +22,20 @@ if (idxHelp > 0)
 
 var beforeExecution = DateTime.Now;
 
-string gitExePath = Environment.GetEnvironmentVariable(GitExePathEnvName);
+string gitExePath = Environment.GetEnvironmentVariable(gitExePathEnvName);
 if (string.IsNullOrEmpty(gitExePath))
 {
-  Console.WriteLine($"environment variable '{GitExePathEnvName}' not found.");
+  Console.WriteLine($"environment variable '{gitExePathEnvName}' not found.");
   return;
 }
 
 if (!File.Exists(gitExePath))
 {
-  Console.WriteLine($"File '{gitExePath}' defined with environment variable '{GitExePathEnvName}' not found.");
+  Console.WriteLine($"File '{gitExePath}' defined with environment variable '{gitExePathEnvName}' not found.");
   return;
 }
 
-string queryFilename = null;
+string queryFilename;
 TextWriter outputWriter = null;
 
 using var defer = new Defer(() =>

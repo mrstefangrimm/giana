@@ -8,7 +8,7 @@ public class FileCouplingCalculationsTest : CalculationsTestBase
   [Fact]
   public void CreateFileCouplingList_WithTestRecords_CouplingCountIsCorrect()
   {
-    var result = _testRecords.CreateFileCouplingList(_activeNames);
+    var result = TestRecords.CreateFileCouplingList(ActiveNames);
     Assert.Null(result.FirstOrDefault(x => x.Name1 == "Contribute.md" || x.Name2 == "Contribute.md")); // Contribute.md is not in _activeNames.
     Assert.Null(result.FirstOrDefault(x => x.Name1 == x.Name2));
     TestCouplingCount(result, "Readme.md", "Folder1/File1A.cs", 2);

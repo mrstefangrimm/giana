@@ -33,10 +33,10 @@ public static class Actions
     ArgumentException.ThrowIfNullOrEmpty(repositoryName);
     ArgumentException.ThrowIfNullOrEmpty(repositoryRoot);
 
-    const string GitLogCmd = "log --pretty=format:\"%h^%an^%as^%s\" --date-order --name-status";
+    const string gitLogCmd = "log --pretty=format:\"%h^%an^%as^%s\" --date-order --name-status";
 
-    (Process gitProcess, Action defering) = CreateAndStartGitProcess(repositoryRoot, gitExePath, GitLogCmd);
-    using var defer = new Defer(defering);
+    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitLogCmd);
+    using var defer = new Defer(deferring);
     CheckStdErrOutput(gitProcess);
 
     var records = new List<GitLogRecord>();
@@ -140,8 +140,8 @@ public static class Actions
     }
     string gitCmd = $"ls-tree -r {branch} --name-only";
 
-    (Process gitProcess, Action defering) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitCmd);
-    using var defer = new Defer(defering);
+    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitCmd);
+    using var defer = new Defer(deferring);
     CheckStdErrOutput(gitProcess);
 
     var records = new List<string>();
@@ -159,10 +159,10 @@ public static class Actions
 
   private static string RequestMainBranchName(string gitExePath, string repositoryRoot, CancellationToken cancellationToken)
   {
-    const string GitBranchCmd = "symbolic-ref refs/remotes/origin/HEAD";
+    const string gitBranchCmd = "symbolic-ref refs/remotes/origin/HEAD";
 
-    (Process gitProcess, Action defering) = CreateAndStartGitProcess(repositoryRoot, gitExePath, GitBranchCmd);
-    using var defer = new Defer(defering);
+    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitBranchCmd);
+    using var defer = new Defer(deferring);
     CheckStdErrOutput(gitProcess);
 
     while (!gitProcess.StandardOutput.EndOfStream)
@@ -196,10 +196,10 @@ public static class Actions
     ArgumentException.ThrowIfNullOrEmpty(gitExePath);
     ArgumentException.ThrowIfNullOrEmpty(repositoryRoot);
 
-    const string GitRemoteCmd = "remote -v";
+    const string gitRemoteCmd = "remote -v";
 
-    (Process gitProcess, Action defering) = CreateAndStartGitProcess(repositoryRoot, gitExePath, GitRemoteCmd);
-    using var defer = new Defer(defering);
+    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitRemoteCmd);
+    using var defer = new Defer(deferring);
     CheckStdErrOutput(gitProcess);
 
     while (!gitProcess.StandardOutput.EndOfStream)
@@ -271,14 +271,14 @@ public static class Actions
   }
 
 
-  private static (Process Git, Action Defering) CreateAndStartGitProcess(string woringDir, string gitExePath, string gitCmd)
+  private static (Process Git, Action Defering) CreateAndStartGitProcess(string workingDir, string gitExePath, string gitCmd)
   {
     var gitProcess = new Process();
 
     gitProcess.StartInfo = new ProcessStartInfo();
     gitProcess.StartInfo.FileName = gitExePath;
     gitProcess.StartInfo.Arguments = gitCmd;
-    gitProcess.StartInfo.WorkingDirectory = woringDir;
+    gitProcess.StartInfo.WorkingDirectory = workingDir;
     gitProcess.StartInfo.CreateNoWindow = true;
     gitProcess.StartInfo.RedirectStandardError = true;
     gitProcess.StartInfo.RedirectStandardOutput = true;
@@ -299,8 +299,8 @@ public static class Actions
   {
     // Read error. Async is used because ReadToEnd() blocks when no error.
     var stderrTask = gitProcess.StandardError.ReadToEndAsync();
-    bool errorWithin1sec = stderrTask.Wait(1000);
-    var err = errorWithin1sec ? stderrTask.Result : string.Empty;
+    bool errorWithin1Sec = stderrTask.Wait(1000);
+    var err = errorWithin1Sec ? stderrTask.Result : string.Empty;
     if (!string.IsNullOrEmpty(err))
     {
       throw new InvalidOperationException(err);

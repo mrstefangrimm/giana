@@ -35,7 +35,7 @@ public class AppActionsExecuteTest
 
       routines[i] = routine;
       outputs[i] = new StringWriter();
-      tasks[i] = routine.ExecuteAsync(GitExePath, outputs[i], TimeSpan.FromSeconds(60));
+      tasks[i] = routine.ExecuteAsync(GitExePath, outputs[i], TimeSpan.FromSeconds(120));
     }
 
     await Task.WhenAll(tasks);

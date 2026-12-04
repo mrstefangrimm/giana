@@ -7,15 +7,15 @@ public class FluentElementsRangeTest : FluentTestBase
 {
   [Fact]
   public void WithElements_Skip0Take9_ReturnsAllRecords()
-    => _testRecords
+    => TestRecords
     .Elements()
     .In(0, 9)
     .Build()
-    .Should().HaveCount(_testRecords.Count);
+    .Should().HaveCount(TestRecords.Count);
 
   [Fact]
   public void WithElements_Skip4Take2_ReturnsSecondCommitElements()
-    => _testRecords
+    => TestRecords
     .Elements()
     .In(4, 2)
     .Build()

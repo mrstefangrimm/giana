@@ -8,7 +8,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 {
   [Fact]
   public void IncludeName_KnownName_ReturnsNamesRecords()
-  => _testRecords
+  => TestRecords
   .Include()
   .Name(new Regex(".*File.*A.cs"))
   .Build()
@@ -16,7 +16,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void IncludeName_UnknownName_ReturnsEmptyList()
-    => _testRecords
+    => TestRecords
     .Include()
     .Name(new Regex(".*Dir.*"))
     .Build()
@@ -24,7 +24,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeName_KnownName_ReturnsAllButRecordsWithName()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Name(new Regex("Folder.*"))
     .Build()
@@ -32,15 +32,15 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeName_UnknownName_ReturnsAllRecords()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Name(new Regex(".*Dir.*"))
     .Build()
-    .Should().HaveCount(_testRecords.Count);
+    .Should().HaveCount(TestRecords.Count);
 
   [Fact]
   public void IncludeCommit_KnownCommit_ReturnsCommitsRecords()
-  => _testRecords
+  => TestRecords
   .Include()
   .Commit("bcd")
   .Build()
@@ -48,7 +48,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void IncludeCommit_UnknownCommit_ReturnsEmptyList()
-    => _testRecords
+    => TestRecords
     .Include()
     .Commit("xyz")
     .Build()
@@ -56,7 +56,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeCommit_KnownCommit_ReturnsAllButCommitsRecords()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Commit("abc")
     .Build()
@@ -65,15 +65,15 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeCommit_UnknownCommit_ReturnsAllRecords()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Commit("xyz")
     .Build()
-    .Should().HaveCount(_testRecords.Count);
+    .Should().HaveCount(TestRecords.Count);
 
   [Fact]
   public void IncludeAuthor_KnownAuthor_ReturnsAuthorsRecords()
-    => _testRecords
+    => TestRecords
     .Include()
     .Author("Joe")
     .Build()
@@ -81,7 +81,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void IncludeAuthor_UnknownAuthor_ReturnsEmptyList()
-    => _testRecords
+    => TestRecords
     .Include()
     .Author("Jim")
     .Build()
@@ -89,7 +89,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeAuthor_KnownAuthor_ReturnsAllButAuthorsRecords()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Author("Anna")
     .Build()
@@ -98,15 +98,15 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeAuthor_UnknownAuthor_ReturnsAllRecords()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Author("Jim")
     .Build()
-    .Should().HaveCount(_testRecords.Count);
+    .Should().HaveCount(TestRecords.Count);
 
   [Fact]
   public void IncludeMessage_KnownMessage_ReturnsRecordsWithMessage()
-  => _testRecords
+  => TestRecords
     .Include()
     .Message(new Regex("^(First|Third).*"))
     .Build()
@@ -115,7 +115,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void IncludeMessage_UnknownMessage_ReturnsEmptyList()
-    => _testRecords
+    => TestRecords
     .Include()
     .Message(new Regex("^Forth.*"))
     .Build()
@@ -123,7 +123,7 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeMessage_KnownMessage_ReturnsAllButRecordsWithMessage()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Message(new Regex("^(Second|Third).*"))
     .Build()
@@ -132,9 +132,9 @@ public class FluentIncludeExcludeTest : FluentTestBase
 
   [Fact]
   public void ExcludeMessage_UnknownMessage_ReturnsAllRecords()
-    => _testRecords
+    => TestRecords
     .Exclude()
     .Message(new Regex("^Forth.*"))
     .Build()
-    .Should().HaveCount(_testRecords.Count);
+    .Should().HaveCount(TestRecords.Count);
 }
