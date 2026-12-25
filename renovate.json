@@ -8,7 +8,7 @@
         "Giana.Api"
       ],
       "groupName": "Giana packages",
-      "ignoreUnstable": true
+      "ignoreUnstable": false
     },
     {
       "matchPackageNames": ["/^Microsoft\\.Extensions\\./"],
