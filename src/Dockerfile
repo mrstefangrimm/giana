@@ -4,7 +4,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY ./src .
 RUN dotnet publish ./app/cmd/Giana.App.Cmd.csproj -c Release -o /app/publish
