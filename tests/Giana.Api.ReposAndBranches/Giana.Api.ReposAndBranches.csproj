@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Giana.Api" Version="0.0.11" />
+    <PackageReference Include="Giana.Api" Version="0.0.12-prerelease.27" />
   </ItemGroup>
 
   <ItemGroup>
