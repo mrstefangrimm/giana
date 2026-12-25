@@ -18,4 +18,4 @@ RUN apt update && \
     rm -rf /var/lib/apt/lists/* && \
     chmod 766 ./Giana.App.Cmd.sh
 
-ENTRYPOINT ["/bin/bash"]    
+ENTRYPOINT ["/bin/bash"]
