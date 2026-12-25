@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/runtime:10.0
+FROM mcr.microsoft.com/dotnet/runtime:11.0
 
 ARG RELEASE_VERSION=v0.0.8
 ARG BUILD_VERSION=0.0.10
