@@ -77,14 +77,14 @@ public class CalculationsValidationTest : CalculationsTestBase
     string nullString = null!;
     Regex nullRegex = null!;
 
-    ((Action)(() => nullRecords.IncludeCommit("abc"))).Should().Throw<ArgumentNullException>().WithParameterName("records");
+    ((Action)(() => nullRecords.IncludeCommit("0001"))).Should().Throw<ArgumentNullException>().WithParameterName("records");
     ((Action)(() => TestRecords.IncludeCommit(nullString))).Should().Throw<ArgumentNullException>().WithParameterName("commit");
-    ((Action)(() => nullRecords.IncludeCommit(new Regex("abc")))).Should().Throw<ArgumentNullException>().WithParameterName("records");
+    ((Action)(() => nullRecords.IncludeCommit(new Regex("0001")))).Should().Throw<ArgumentNullException>().WithParameterName("records");
     ((Action)(() => TestRecords.IncludeCommit(nullRegex))).Should().Throw<ArgumentNullException>().WithParameterName("commit");
 
-    ((Action)(() => nullRecords.ExcludeCommit("abc"))).Should().Throw<ArgumentNullException>().WithParameterName("records");
+    ((Action)(() => nullRecords.ExcludeCommit("0001"))).Should().Throw<ArgumentNullException>().WithParameterName("records");
     ((Action)(() => TestRecords.ExcludeCommit(nullString))).Should().Throw<ArgumentNullException>().WithParameterName("commit");
-    ((Action)(() => nullRecords.ExcludeCommit(new Regex("abc")))).Should().Throw<ArgumentNullException>().WithParameterName("records");
+    ((Action)(() => nullRecords.ExcludeCommit(new Regex("0001")))).Should().Throw<ArgumentNullException>().WithParameterName("records");
     ((Action)(() => TestRecords.ExcludeCommit(nullRegex))).Should().Throw<ArgumentNullException>().WithParameterName("commit");
   }
 

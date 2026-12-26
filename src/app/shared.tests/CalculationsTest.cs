@@ -54,9 +54,9 @@ public class CalculationsTest : AppSharedTestBase
 
     result
       .Should()
-      .Contain(x => x.Commit == "abc" || x.Commit == "cde")
+      .Contain(x => x.Commit == "0001" || x.Commit == "0003")
       .And
-      .NotContain(x => x.Commit == "bcd");
+      .NotContain(x => x.Commit == "0002");
   }
 
   [Fact]
@@ -74,9 +74,9 @@ public class CalculationsTest : AppSharedTestBase
 
     result
       .Should()
-      .Contain(x => x.Commit == "bcd" || x.Commit == "cde")
+      .Contain(x => x.Commit == "0002" || x.Commit == "0003")
       .And
-      .NotContain(x => x.Commit == "abc");
+      .NotContain(x => x.Commit == "0001");
   }
 
   [Fact]

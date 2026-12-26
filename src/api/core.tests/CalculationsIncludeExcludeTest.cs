@@ -54,8 +54,8 @@ public class CalculationsIncludeExcludeTest : CalculationsTestBase
   [Fact]
   public void IncludeName_KnownMessage_ReturnsAuthorsRecords()
   => TestRecords.IncludeMessage(new Regex("^(First|Third).*"))
-    .Should().Contain(item => item.Commit == "abc" || item.Commit == "cde")
-    .And.NotContain(item => item.Commit == "bcd");
+    .Should().Contain(item => item.Commit == "0001" || item.Commit == "0003")
+    .And.NotContain(item => item.Commit == "0002");
 
   [Fact]
   public void IncludeName_UnknownMessage_ReturnsEmptyList()
@@ -64,8 +64,8 @@ public class CalculationsIncludeExcludeTest : CalculationsTestBase
   [Fact]
   public void ExcludeName_KnownMessage_ReturnsAllButRecordsWithMessage()
     => TestRecords.ExcludeMessage(new Regex("^(Second|Third).*"))
-    .Should().Contain(item => item.Commit == "abc")
-    .And.NotContain(item => item.Commit == "bcd" || item.Commit == "cde");
+    .Should().Contain(item => item.Commit == "0001")
+    .And.NotContain(item => item.Commit == "0002" || item.Commit == "0003");
 
   [Fact]
   public void ExcludeName_UnknownMessage_ReturnsAllRecords()
@@ -73,7 +73,7 @@ public class CalculationsIncludeExcludeTest : CalculationsTestBase
 
   [Fact]
   public void IncludeCommit_KnownCommit_ReturnsCommitsRecords()
-    => TestRecords.IncludeCommit("bcd").Should().OnlyContain(item => item.Commit == "bcd");
+    => TestRecords.IncludeCommit("0002").Should().OnlyContain(item => item.Commit == "0002");
 
   [Fact]
   public void IncludeCommit_UnknownCommit_ReturnsEmptyList()
@@ -81,9 +81,9 @@ public class CalculationsIncludeExcludeTest : CalculationsTestBase
 
   [Fact]
   public void ExcludeCommit_KnownCommit_ReturnsAllButCommitsRecords()
-    => TestRecords.ExcludeCommit("abc")
-    .Should().NotContain(item => item.Commit == "abc")
-    .And.Contain(item => item.Commit == "bcd" || item.Commit == "cde");
+    => TestRecords.ExcludeCommit("0001")
+    .Should().NotContain(item => item.Commit == "0001")
+    .And.Contain(item => item.Commit == "0002" || item.Commit == "0003");
 
   [Fact]
   public void ExcludeCommit_UnknownCommit_ReturnsAllRecords()

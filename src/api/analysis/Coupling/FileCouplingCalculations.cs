@@ -1,4 +1,5 @@
 ﻿using Giana.Api.Core;
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -9,51 +10,36 @@ public static class FileCouplingCalculations
 {
   public static IImmutableList<FileCoupling> CreateFileCouplingList(this IImmutableList<GitLogRecord> logRecords, IImmutableList<string> activeNames)
   {
+    ArgumentNullException.ThrowIfNull(logRecords);
+    ArgumentNullException.ThrowIfNull(activeNames);
+
     // logRecords can include historical items which are no longer active.
-    var reducedNamesFromRecords = logRecords.Select(x => x.Name).Distinct().ToList();
-    var usedNames = activeNames.Where(x => reducedNamesFromRecords.Contains(x)).ToList();
+    var activeSet = new HashSet<string>(activeNames, StringComparer.Ordinal);
+    var couplingCounts = new Dictionary<(string Name1, string Name2), int>();
 
-    var couplingCounts = new Dictionary<string, Dictionary<string, int>>();
-
-    // The array is initialized twice as big as needed. But calculating the coupling this way is very fast.
-    foreach (var nameCol in usedNames)
+    foreach (var change in logRecords.GroupBy(change => change.Commit))
     {
-      couplingCounts[nameCol] = new Dictionary<string, int>();
-      foreach (var nameRow in usedNames)
-      {
-        couplingCounts[nameCol][nameRow] = 0;
-      }
-    }
+      var committedFiles = change
+        .Select(x => x.Name)
+        .Where(activeSet.Contains)
+        .Distinct(StringComparer.Ordinal)
+        .ToArray();
 
-    var changesByCommit = logRecords.GroupBy(change => change.Commit);
-    foreach (var change in changesByCommit)
-    {
-      var committedFiles = change.ToArray();
-
-      for (int n = 0; n < committedFiles.Count(); n++)
+      for (int n = 0; n < committedFiles.Length; n++)
       {
-        for (int m = 1; m < committedFiles.Count(); m++)
+        for (int m = n + 1; m < committedFiles.Length; m++)
         {
-          if (couplingCounts.ContainsKey(committedFiles[n].Name) && couplingCounts.ContainsKey(committedFiles[m].Name))
-          {
-            couplingCounts[committedFiles[n].Name][committedFiles[m].Name] += 1;
-          }
+          var pair = string.CompareOrdinal(committedFiles[n], committedFiles[m]) < 0
+            ? (committedFiles[n], committedFiles[m])
+            : (committedFiles[m], committedFiles[n]);
+
+          couplingCounts[pair] = couplingCounts.GetValueOrDefault(pair) + 1;
         }
       }
     }
 
-    var fileCouplings = new List<FileCoupling>();
-    foreach (var counts in couplingCounts)
-    {
-      foreach (var coupling in counts.Value.Where(x => x.Value > 0))
-      {
-        // Remove the cells with the same name in both axes
-        if (counts.Key == coupling.Key) continue;
-
-        fileCouplings.Add(new FileCoupling(Name1: counts.Key, Name2: coupling.Key, CouplingCount: coupling.Value));
-      }
-    }
-
-    return fileCouplings.ToImmutableList();
+    return couplingCounts
+      .Select(kvp => new FileCoupling(Name1: kvp.Key.Name1, Name2: kvp.Key.Name2, CouplingCount: kvp.Value))
+      .ToImmutableList();
   }
 }

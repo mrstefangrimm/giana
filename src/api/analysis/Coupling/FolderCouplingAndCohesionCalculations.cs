@@ -29,7 +29,7 @@ public static class FolderCouplingAndCohesionRankingCalculations
       int couplingCount = interFolderCommits.Sum(rec => rec.CouplingCount);
       int cohesionCount = intraFolderCommits.Sum(rec => rec.CouplingCount);
 
-      double ratio = couplingCount > 0 ? cohesionCount * 1.0 / couplingCount : double.NaN;
+      double ratio = couplingCount > 0 ? cohesionCount * 1.0 / couplingCount : 1;
 
       folderCouplingRecords.Add(new FolderCouplingAndCohesion(path, couplingCount, cohesionCount, ratio));
     }
