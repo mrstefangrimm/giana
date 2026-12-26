@@ -8,7 +8,6 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -33,75 +32,71 @@ public static class Actions
     ArgumentException.ThrowIfNullOrEmpty(repositoryName);
     ArgumentException.ThrowIfNullOrEmpty(repositoryRoot);
 
-    const string gitLogCmd = "log --pretty=format:\"%h^%an^%as^%s\" --date-order --name-status";
+    using var gitProcess = CreateAndStartGitProcess(
+      repositoryRoot,
+      gitExePath,
+      ["log", "--pretty=format:%h^%an^%as^%s", "--date-order", "--name-status"]);
+    using var cancelRegistration = cancellationToken.Register(() => TerminateProcess(gitProcess));
 
-    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitLogCmd);
-    using var defer = new Defer(deferring);
-    CheckStdErrOutput(gitProcess);
-
+    var stderrTask = gitProcess.StandardError.ReadToEndAsync(CancellationToken.None);
     var records = new List<GitLogRecord>();
+    bool stoppedEarly = false;
 
-    while (!gitProcess.StandardOutput.EndOfStream)
+    CommitHeader? currentCommit = null;
+    while (gitProcess.StandardOutput.ReadLine() is { } line)
     {
-      // Read commit line
-      var commitLine = gitProcess.StandardOutput.ReadLine();
-
-      var elements = commitLine.Split("^");
-
-      if (elements.Length > 4)
+      if (cancellationToken.IsCancellationRequested)
       {
-        string[] msgElements = new string[elements.Length - 3];
-        Array.Copy(elements, 3, msgElements, 0, msgElements.Length);
-        elements[3] = string.Join("^", msgElements);
+        stoppedEarly = true;
+        TerminateProcess(gitProcess);
+        throw new OperationCanceledException(cancellationToken);
       }
 
-      // Read status lines of changed files of the commit.
-      var statusLine = gitProcess.StandardOutput.ReadLine();
-      var changeFileElements = statusLine.Split("\t");
-      do
+      if (string.IsNullOrEmpty(line))
       {
-        var elementCount = changeFileElements.Count();
-        // M\tnewname.txt
-        // R076\toldname.txt\tnewname.txt
-        if (elementCount == 2 || elementCount == 3)
-        {
-          GitLogRecord change = new(
-            RepoName: repositoryName,
-            Name: changeFileElements[elementCount - 1],
-            Commit: elements[0],
-            Author: elements[1],
-            Message: elements[3],
-            Date: DateTime.Parse(elements[2], CultureInfo.InvariantCulture));
+        currentCommit = null;
+        continue;
+      }
 
-          records.Add(change);
-        }
-        else
-        {
-          // Commit is without changed files - the status line is the next commit.
-          elements = statusLine.Split("^");
-
-          if (elements.Length > 4)
-          {
-            string[] msgElements = new string[elements.Length - 3];
-            Array.Copy(elements, 3, msgElements, 0, msgElements.Length);
-            elements[3] = string.Join("^", msgElements);
-          }
-        }
-        cancellationToken.ThrowIfCancellationRequested(CloseOutputStreams(gitProcess));
-
-        statusLine = gitProcess.StandardOutput.ReadLine();
-
-        if (statusLine != null)
-        {
-          changeFileElements = statusLine.Split("\t");
-        }
-
-      } while (!string.IsNullOrEmpty(statusLine));
-
-      if (records[records.Count - 1].Date < commitsSince)
+      if (currentCommit is { } commit && TryParseStatusLine(line, out string changedName))
       {
-        CloseOutputStreams(gitProcess)();
-        break;
+        records.Add(new GitLogRecord(
+          RepoName: repositoryName,
+          Name: changedName,
+          Commit: commit.Hash,
+          Author: commit.Author,
+          Message: commit.Message,
+          Date: commit.Date));
+        continue;
+      }
+
+      if (TryParseCommitLine(line, out var parsedCommit))
+      {
+        if (parsedCommit.Date < commitsSince)
+        {
+          stoppedEarly = true;
+          TerminateProcess(gitProcess);
+          break;
+        }
+
+        currentCommit = parsedCommit;
+      }
+    }
+
+    if (stoppedEarly)
+    {
+      TerminateProcess(gitProcess);
+      gitProcess.WaitForExit();
+    }
+    else
+    {
+      gitProcess.WaitForExit();
+      string err = stderrTask.GetAwaiter().GetResult();
+      if (gitProcess.ExitCode != 0)
+      {
+        throw new InvalidOperationException(string.IsNullOrWhiteSpace(err)
+          ? $"git log exited with code {gitProcess.ExitCode}."
+          : err);
       }
     }
 
@@ -121,12 +116,12 @@ public static class Actions
 
   public static Task<ImmutableList<string>> RequestActiveNamesAsync(string gitExePath, string repositoryRoot, CancellationToken cancellationToken = default)
   {
-    return Task.Run(() => ActiveNames(gitExePath, repositoryRoot, null, cancellationToken));
+    return Task.Run(() => ActiveNames(gitExePath, repositoryRoot, null, cancellationToken), cancellationToken);
   }
 
   public static Task<ImmutableList<string>> RequestActiveNamesFromBranchAsync(string gitExePath, string repositoryRoot, string branch, CancellationToken cancellationToken = default)
   {
-    return Task.Run(() => ActiveNames(gitExePath, repositoryRoot, branch, cancellationToken));
+    return Task.Run(() => ActiveNames(gitExePath, repositoryRoot, branch, cancellationToken), cancellationToken);
   }
 
   private static ImmutableList<string> ActiveNames(string gitExePath, string repositoryRoot, string branch, CancellationToken cancellationToken)
@@ -138,46 +133,33 @@ public static class Actions
     {
       branch = RequestMainBranchName(gitExePath, repositoryRoot, cancellationToken);
     }
-    string gitCmd = $"ls-tree -r {branch} --name-only";
 
-    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitCmd);
-    using var defer = new Defer(deferring);
-    CheckStdErrOutput(gitProcess);
-
-    var records = new List<string>();
-
-    while (!gitProcess.StandardOutput.EndOfStream)
-    {
-      cancellationToken.ThrowIfCancellationRequested(CloseOutputStreams(gitProcess));
-
-      var commitLine = gitProcess.StandardOutput.ReadLine();
-      records.Add(commitLine);
-    }
-
-    return records.ToImmutableList();
+    return ReadGitLines(
+      repositoryRoot,
+      gitExePath,
+      ["ls-tree", "-r", branch, "--name-only"],
+      cancellationToken);
   }
 
   private static string RequestMainBranchName(string gitExePath, string repositoryRoot, CancellationToken cancellationToken)
   {
-    const string gitBranchCmd = "symbolic-ref refs/remotes/origin/HEAD";
+    const string originPrefix = "refs/remotes/origin/";
 
-    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitBranchCmd);
-    using var defer = new Defer(deferring);
-    CheckStdErrOutput(gitProcess);
+    var lines = ReadGitLines(
+      repositoryRoot,
+      gitExePath,
+      ["symbolic-ref", "refs/remotes/origin/HEAD"],
+      cancellationToken);
 
-    while (!gitProcess.StandardOutput.EndOfStream)
+    foreach (var line in lines)
     {
-      cancellationToken.ThrowIfCancellationRequested(CloseOutputStreams(gitProcess));
-
-      var line = gitProcess.StandardOutput.ReadLine();
-      var path = line.Split('/');
-      if (path.Length == 4)
+      if (line.StartsWith(originPrefix, StringComparison.Ordinal))
       {
-        return path[3];
+        return line.Substring(originPrefix.Length);
       }
     }
 
-    throw new InvalidOperationException("repository main branch not found with `git branch`");
+    throw new InvalidOperationException("repository main branch not found with `git symbolic-ref`");
   }
 
 
@@ -188,7 +170,7 @@ public static class Actions
 
   public static Task<string> RequestRepositoryNameAsync(string gitExePath, string repositoryRoot, CancellationToken cancellationToken = default)
   {
-    return Task.Run(() => RepositoryName(gitExePath, repositoryRoot, cancellationToken));
+    return Task.Run(() => RepositoryName(gitExePath, repositoryRoot, cancellationToken), cancellationToken);
   }
 
   private static string RepositoryName(string gitExePath, string repositoryRoot, CancellationToken cancellationToken)
@@ -196,33 +178,34 @@ public static class Actions
     ArgumentException.ThrowIfNullOrEmpty(gitExePath);
     ArgumentException.ThrowIfNullOrEmpty(repositoryRoot);
 
-    const string gitRemoteCmd = "remote -v";
+    var lines = ReadGitLines(repositoryRoot, gitExePath, ["remote", "-v"], cancellationToken);
 
-    (Process gitProcess, Action deferring) = CreateAndStartGitProcess(repositoryRoot, gitExePath, gitRemoteCmd);
-    using var defer = new Defer(deferring);
-    CheckStdErrOutput(gitProcess);
-
-    while (!gitProcess.StandardOutput.EndOfStream)
+    foreach (var line in lines)
     {
-      cancellationToken.ThrowIfCancellationRequested(CloseOutputStreams(gitProcess));
-
-      var line = gitProcess.StandardOutput.ReadLine();
-
       // Supported formats:
-      // https://tfs-app.company.com/A/B/_git/giana
-      // https://github.com/mrstefangrimm/giana.git (fetch) [blob:none]
-      // git@gitlab.A/B/giana.git (fetch)
-      var elements = line.Split('/');
-      var lastElement = elements[elements.Length - 1];
+      // origin\thttps://tfs-app.company.com/A/B/_git/giana (fetch)
+      // origin\thttps://github.com/mrstefangrimm/giana.git (fetch) [blob:none]
+      // origin\tgit@gitlab.A/B/giana.git (fetch)
+      int tabIndex = line.IndexOf('\t');
+      string urlPart = tabIndex >= 0 ? line.Substring(tabIndex + 1) : line;
 
-      if (!lastElement.Contains(".git"))
+      int spaceIndex = urlPart.IndexOf(' ');
+      if (spaceIndex >= 0)
       {
-        // Assume TFS
-        return lastElement;
+        urlPart = urlPart.Substring(0, spaceIndex);
       }
-      if (lastElement.Contains(".git (fetch)"))
+
+      int lastSlash = urlPart.LastIndexOf('/');
+      string lastElement = lastSlash >= 0 ? urlPart.Substring(lastSlash + 1) : urlPart;
+
+      if (lastElement.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
       {
-        return lastElement.Split(".git (fetch)")[0];
+        return lastElement.Substring(0, lastElement.Length - 4);
+      }
+
+      if (!string.IsNullOrEmpty(lastElement))
+      {
+        return lastElement;
       }
     }
 
@@ -232,25 +215,25 @@ public static class Actions
 
   public static string CreateCloneFromUri(string gitExePath, string uri)
   {
-    return CloneFromUri(gitExePath, uri, null);
+    return CloneFromUri(gitExePath, uri, null, CancellationToken.None);
   }
 
   public static string CreateCloneFromUriFromBranch(string gitExePath, string uri, string branch)
   {
-    return CloneFromUri(gitExePath, uri, branch);
+    return CloneFromUri(gitExePath, uri, branch, CancellationToken.None);
   }
 
   public static Task<string> CreateCloneFromUriAsync(string gitExePath, string uri, CancellationToken cancellationToken = default)
   {
-    return Task.Run(() => CloneFromUri(gitExePath, uri, null), cancellationToken);
+    return Task.Run(() => CloneFromUri(gitExePath, uri, null, cancellationToken), cancellationToken);
   }
 
   public static Task<string> CreateCloneFromUriFromBranchAsync(string gitExePath, string uri, string branch, CancellationToken cancellationToken = default)
   {
-    return Task.Run(() => CloneFromUri(gitExePath, uri, branch), cancellationToken);
+    return Task.Run(() => CloneFromUri(gitExePath, uri, branch, cancellationToken), cancellationToken);
   }
 
-  private static string CloneFromUri(string gitExePath, string uri, string branch)
+  private static string CloneFromUri(string gitExePath, string uri, string branch, CancellationToken cancellationToken)
   {
     ArgumentException.ThrowIfNullOrEmpty(gitExePath);
     ArgumentException.ThrowIfNullOrEmpty(uri);
@@ -258,61 +241,161 @@ public static class Actions
     var tempPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
     Directory.CreateDirectory(tempPath);
 
-    var branchArg = branch == null ? "--single-branch" : $"--branch {branch}";
-
-    var gitCloneCmd = $"clone --filter=blob:none --no-checkout {branchArg} {uri} {tempPath}";
-
-    var cloneProcess = CreateAndStartGitProcess(tempPath, gitExePath, gitCloneCmd);
-    // Clone writes to the stderr, CheckStdErrOutput is therefore not called.
-
-    using var defer = new Defer(cloneProcess.Defering);
-
-    return tempPath;
-  }
-
-
-  private static (Process Git, Action Defering) CreateAndStartGitProcess(string workingDir, string gitExePath, string gitCmd)
-  {
-    var gitProcess = new Process();
-
-    gitProcess.StartInfo = new ProcessStartInfo();
-    gitProcess.StartInfo.FileName = gitExePath;
-    gitProcess.StartInfo.Arguments = gitCmd;
-    gitProcess.StartInfo.WorkingDirectory = workingDir;
-    gitProcess.StartInfo.CreateNoWindow = true;
-    gitProcess.StartInfo.RedirectStandardError = true;
-    gitProcess.StartInfo.RedirectStandardOutput = true;
-    gitProcess.StartInfo.StandardOutputEncoding = Encoding.UTF8;
-
-    var defer = () =>
+    try
     {
-      gitProcess.WaitForExit();
-      gitProcess.Close();
-    };
+      var args = new List<string> { "clone", "--filter=blob:none", "--no-checkout" };
+      if (branch == null)
+      {
+        args.Add("--single-branch");
+      }
+      else
+      {
+        args.Add("--branch");
+        args.Add(branch);
+      }
+      args.Add(uri);
+      args.Add(tempPath);
 
-    gitProcess.Start();
+      using var cloneProcess = CreateAndStartGitProcess(tempPath, gitExePath, args);
+      using var cancelRegistration = cancellationToken.Register(() => TerminateProcess(cloneProcess));
 
-    return (gitProcess, defer);
-  }
+      var stdoutTask = cloneProcess.StandardOutput.ReadToEndAsync(CancellationToken.None);
+      var stderrTask = cloneProcess.StandardError.ReadToEndAsync(CancellationToken.None);
 
-  private static void CheckStdErrOutput(Process gitProcess)
-  {
-    // Read error. Async is used because ReadToEnd() blocks when no error.
-    var stderrTask = gitProcess.StandardError.ReadToEndAsync();
-    bool errorWithin1Sec = stderrTask.Wait(1000);
-    var err = errorWithin1Sec ? stderrTask.Result : string.Empty;
-    if (!string.IsNullOrEmpty(err))
+      cloneProcess.WaitForExit();
+      cancellationToken.ThrowIfCancellationRequested();
+
+      _ = stdoutTask.GetAwaiter().GetResult();
+      string err = stderrTask.GetAwaiter().GetResult();
+
+      if (cloneProcess.ExitCode != 0)
+      {
+        throw new InvalidOperationException(string.IsNullOrWhiteSpace(err)
+          ? $"git clone exited with code {cloneProcess.ExitCode}."
+          : err);
+      }
+
+      return tempPath;
+    }
+    catch
     {
-      throw new InvalidOperationException(err);
+      if (Directory.Exists(tempPath))
+      {
+        try
+        {
+          Directory.Delete(tempPath, true);
+        }
+        catch
+        {
+        }
+      }
+      throw;
     }
   }
 
-  private static Action CloseOutputStreams(Process gitProcess)
+
+  private static ImmutableList<string> ReadGitLines(string workingDir, string gitExePath, IEnumerable<string> arguments, CancellationToken cancellationToken)
   {
-    return () =>
+    using var gitProcess = CreateAndStartGitProcess(workingDir, gitExePath, arguments);
+    using var cancelRegistration = cancellationToken.Register(() => TerminateProcess(gitProcess));
+
+    var stderrTask = gitProcess.StandardError.ReadToEndAsync(CancellationToken.None);
+    var lines = ImmutableList.CreateBuilder<string>();
+
+    while (gitProcess.StandardOutput.ReadLine() is { } line)
     {
-      gitProcess.StandardOutput.Close();
-      gitProcess.StandardError.Close();
-    };
+      if (cancellationToken.IsCancellationRequested)
+      {
+        TerminateProcess(gitProcess);
+        throw new OperationCanceledException(cancellationToken);
+      }
+
+      lines.Add(line);
+    }
+
+    gitProcess.WaitForExit();
+    cancellationToken.ThrowIfCancellationRequested();
+
+    string err = stderrTask.GetAwaiter().GetResult();
+    if (gitProcess.ExitCode != 0)
+    {
+      throw new InvalidOperationException(string.IsNullOrWhiteSpace(err)
+        ? $"git exited with code {gitProcess.ExitCode}."
+        : err);
+    }
+
+    return lines.ToImmutable();
   }
+
+  private static Process CreateAndStartGitProcess(string workingDir, string gitExePath, IEnumerable<string> arguments)
+  {
+    var startInfo = new ProcessStartInfo
+    {
+      FileName = gitExePath,
+      WorkingDirectory = workingDir,
+      CreateNoWindow = true,
+      RedirectStandardError = true,
+      RedirectStandardOutput = true,
+      StandardOutputEncoding = Encoding.UTF8,
+      StandardErrorEncoding = Encoding.UTF8,
+      UseShellExecute = false
+    };
+
+    foreach (var arg in arguments)
+    {
+      startInfo.ArgumentList.Add(arg);
+    }
+
+    var gitProcess = new Process { StartInfo = startInfo };
+    gitProcess.Start();
+    return gitProcess;
+  }
+
+  private static void TerminateProcess(Process gitProcess)
+  {
+    try
+    {
+      if (!gitProcess.HasExited)
+      {
+        gitProcess.Kill(entireProcessTree: true);
+      }
+    }
+    catch
+    {
+    }
+  }
+
+  private static bool TryParseCommitLine(string line, out CommitHeader commit)
+  {
+    var elements = line.Split('^');
+    if (elements.Length < 4 || !DateTime.TryParse(elements[2], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+    {
+      commit = default;
+      return false;
+    }
+
+    string message = elements.Length == 4
+      ? elements[3]
+      : string.Join('^', elements, 3, elements.Length - 3);
+
+    commit = new CommitHeader(elements[0], elements[1], date, message);
+    return true;
+  }
+
+  private static bool TryParseStatusLine(string line, out string changedName)
+  {
+    var parts = line.Split('\t');
+    // M\tnewname.txt
+    // R076\toldname.txt\tnewname.txt
+    if (parts.Length == 2 || parts.Length == 3)
+    {
+      changedName = parts[^1];
+      return true;
+    }
+
+    changedName = string.Empty;
+    return false;
+  }
+
+  private readonly record struct CommitHeader(string Hash, string Author, DateTime Date, string Message);
 }
