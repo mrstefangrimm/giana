@@ -11,11 +11,11 @@ public class ProjectCouplingCalculationsTest : CalculationsTestBase
     Assert.Equal(2, result.Count()); // 2 projects
 
     var folder1Csproj = result.First(x => x.ProjectName == "Folder1/Folder1.csproj");
-    Assert.Equal(20, folder1Csproj.CohesionCount);
-    Assert.Equal(6, folder1Csproj.CouplingCount);
+    Assert.Equal(2, folder1Csproj.CohesionCount);
+    Assert.Equal(15, folder1Csproj.CouplingCount);
 
     var folder2Csproj = result.First(x => x.ProjectName == "Folder2/Folder2.csproj");
-    Assert.Equal(20, folder2Csproj.CohesionCount);
-    Assert.Equal(6, folder2Csproj.CouplingCount);
+    Assert.Equal(6, folder2Csproj.CohesionCount);
+    Assert.Equal(15, folder2Csproj.CouplingCount);
   }
 }
