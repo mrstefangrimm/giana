@@ -195,7 +195,7 @@ public static class Actions
         urlPart = urlPart.Substring(0, spaceIndex);
       }
 
-      int lastSlash = urlPart.LastIndexOf('/');
+      int lastSlash = urlPart.LastIndexOfAny(['/', '\\']);
       string lastElement = lastSlash >= 0 ? urlPart.Substring(lastSlash + 1) : urlPart;
 
       if (lastElement.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
