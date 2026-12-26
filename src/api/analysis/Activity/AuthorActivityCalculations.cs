@@ -11,116 +11,81 @@ public static class AuthorActivityCalculations
 {
   public static IImmutableList<string> CreateActivityChartAsCsv(this IImmutableList<GitLogRecord> records)
   {
-    var authorFileTouches = CreateAuthorActivity(records);
+    ArgumentNullException.ThrowIfNull(records);
 
-    var sortedRecords = records.ToImmutableList().Sort((x, y) => x.Date.CompareTo(y.Date));
-    var firstCommitDate = sortedRecords.First().Date;
-    var lastCommitDate = sortedRecords.Last().Date;
+    if (records.Count == 0)
+    {
+      return ImmutableList<string>.Empty;
+    }
+
+    var authorFileTouches = new Dictionary<(string Author, string YearAndWeek), int>();
+    DateTime firstCommitDate = records[0].Date;
+    DateTime lastCommitDate = records[0].Date;
+
+    foreach (var item in records)
+    {
+      if (item.Date < firstCommitDate) firstCommitDate = item.Date;
+      if (item.Date > lastCommitDate) lastCommitDate = item.Date;
+
+      var yearAndWeek = FormatIsoYearAndWeek(item.Date);
+      var key = (item.Author, yearAndWeek);
+      authorFileTouches[key] = authorFileTouches.GetValueOrDefault(key) + 1;
+    }
 
     var listOfWeeks = CreateListOfWeeks(firstCommitDate, lastCommitDate);
 
-    var authors = sortedRecords.OrderBy(rec => rec.Author, StringComparer.OrdinalIgnoreCase).Select(rec => rec.Author).Distinct();
+    var authors = records
+      .Select(rec => rec.Author)
+      .Distinct(StringComparer.Ordinal)
+      .OrderBy(author => author, StringComparer.OrdinalIgnoreCase)
+      .ToImmutableList();
 
-    return CreateChartDataGrid(authors.ToImmutableList(), listOfWeeks, authorFileTouches);
-  }
-
-  private static IImmutableList<AuthorActivity> CreateAuthorActivity(IImmutableList<GitLogRecord> records)
-  {
-    var commitsWithWeeks = records.Select(item => new CommitOfAuthor(
-      Author: item.Author,
-      Year: item.Date.Year,
-      WeekOfYear: GetIso8601WeekOfYear(item.Date)));
-
-    var authorFileTouches = new List<AuthorActivity>();
-    var commitsGroupedByWeek = commitsWithWeeks.GroupBy(rec => rec.YearAndWeek);
-    foreach (var weeks in commitsGroupedByWeek)
-    {
-      var commitsPerWeekAndAuthor = weeks.GroupBy(rec => rec.Author).ToArray();
-      foreach (var group in commitsPerWeekAndAuthor)
-      {
-        authorFileTouches.Add(new AuthorActivity(
-          Author: group.Key,
-          YearAndWeek: group.First().YearAndWeek,
-          TouchedFiles: group.Count()));
-      }
-    }
-
-    return authorFileTouches.ToImmutableList();
+    return CreateChartDataGrid(authors, listOfWeeks, authorFileTouches);
   }
 
   public static IImmutableList<string> CreateListOfWeeks(DateTime begin, DateTime end)
   {
-    var listOfWeeks = new List<string>();
+    ArgumentOutOfRangeException.ThrowIfGreaterThan(begin, end);
 
-    for (DateTime dt = begin; dt < end; dt += TimeSpan.FromDays(1))
+    var listOfWeeks = new List<string>();
+    var seen = new HashSet<string>(StringComparer.Ordinal);
+
+    DateTime endDate = end.Date;
+    for (DateTime dt = begin.Date; dt <= endDate; dt = dt.AddDays(1))
     {
-      int year = GetIso8601Year(dt);
-      int week = GetIso8601WeekOfYear(dt);
-      listOfWeeks.Add($"{year}-{week:00}");
+      string yearAndWeek = FormatIsoYearAndWeek(dt);
+      if (seen.Add(yearAndWeek))
+      {
+        listOfWeeks.Add(yearAndWeek);
+      }
     }
 
-    return listOfWeeks.Distinct().ToImmutableList();
+    return listOfWeeks.ToImmutableList();
   }
 
-  private static IImmutableList<string> CreateChartDataGrid(IImmutableList<string> authors, IImmutableList<string> yearAndWeeks, IImmutableList<AuthorActivity> fileTouches)
+  private static IImmutableList<string> CreateChartDataGrid(
+    IImmutableList<string> authors,
+    IImmutableList<string> yearAndWeeks,
+    Dictionary<(string Author, string YearAndWeek), int> fileTouches)
   {
-    var chart = new List<string>();
-    // Add column headers
+    var chart = ImmutableList.CreateBuilder<string>();
     chart.Add("," + string.Join(",", yearAndWeeks));
 
-    for (int author = 0; author < authors.Count; author++)
+    var rowCells = new string[yearAndWeeks.Count];
+    foreach (var author in authors)
     {
-      IImmutableList<string> row = ImmutableList.Create<string>();
-      for (int yearAndWeek = 0; yearAndWeek < yearAndWeeks.Count; yearAndWeek++)
+      for (int i = 0; i < yearAndWeeks.Count; i++)
       {
-        var commits = fileTouches.FirstOrDefault(rec => rec.Author == authors[author] && rec.YearAndWeek == yearAndWeeks[yearAndWeek]);
-        if (commits != null)
-        {
-          row = row.Add(commits.TouchedFiles.ToString());
-        }
-        else
-        {
-          row = row.Add("0");
-        }
+        rowCells[i] = fileTouches.TryGetValue((author, yearAndWeeks[i]), out int count)
+          ? count.ToString(CultureInfo.InvariantCulture)
+          : "0";
       }
-      chart.Add($"{authors[author]}," + string.Join(",", row));
+      chart.Add($"{author},{string.Join(",", rowCells)}");
     }
 
-    return chart.ToImmutableList();
+    return chart.ToImmutable();
   }
 
-  private static int GetIso8601WeekOfYear(DateTime time)
-  {
-    // Seriously cheat.  If its Monday, Tuesday or Wednesday, then it'll 
-    // be the same week# as whatever Thursday, Friday or Saturday are,
-    // and we always get those right
-    DayOfWeek day = CultureInfo.InvariantCulture.Calendar.GetDayOfWeek(time);
-    if (day >= DayOfWeek.Monday && day <= DayOfWeek.Wednesday)
-    {
-      time = time.AddDays(3);
-    }
-
-    // Return the week of our adjusted day
-    return CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(time, CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
-  }
-
-  private static int GetIso8601Year(DateTime time)
-  {
-    // Seriously cheat.  If its Monday, Tuesday or Wednesday, then it'll 
-    // be the same week# as whatever Thursday, Friday or Saturday are,
-    // and we always get those right
-    DayOfWeek day = CultureInfo.InvariantCulture.Calendar.GetDayOfWeek(time);
-    if (day >= DayOfWeek.Monday && day <= DayOfWeek.Wednesday)
-    {
-      time = time.AddDays(3);
-    }
-
-    // Return the week of our adjusted day
-    return CultureInfo.InvariantCulture.Calendar.GetYear(time);
-  }
-
-  private sealed record CommitOfAuthor(string Author, int Year, int WeekOfYear)
-  {
-    public string YearAndWeek => $"{Year}-{WeekOfYear:00}";
-  }
+  private static string FormatIsoYearAndWeek(DateTime date)
+    => $"{ISOWeek.GetYear(date)}-{ISOWeek.GetWeekOfYear(date):00}";
 }
