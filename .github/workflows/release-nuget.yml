@@ -7,6 +7,7 @@ on:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.created == true
     permissions:
       id-token: write  # enable GitHub OIDC token issuance for this job
     runs-on: ubuntu-latest
