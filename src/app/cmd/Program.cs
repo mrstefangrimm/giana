@@ -37,13 +37,17 @@ if (!File.Exists(gitExePath))
 
 string queryFilename;
 TextWriter outputWriter = null;
+bool ownsOutputWriter = false;
 
 using var defer = new Defer(() =>
 {
   if (outputWriter != null)
   {
     outputWriter.Flush();
-    outputWriter.Dispose();
+    if (ownsOutputWriter)
+    {
+      outputWriter.Dispose();
+    }
   }
 });
 
@@ -76,6 +80,7 @@ if (idxOutputFile > 0 && cmdLineArgs.Count > idxOutputFile + 1)
   {
     var outputStream = File.Open(cmdLineArgs[idxOutputFile + 1], FileMode.Create);
     outputWriter = new StreamWriter(outputStream);
+    ownsOutputWriter = true;
   }
   catch
   {
@@ -101,11 +106,18 @@ var jsonOptions = new JsonSerializerOptions
 var query = await JsonSerializer.DeserializeAsync<Query>(jsonReader.BaseStream, jsonOptions);
 jsonReader.Close();
 
+if (query == null)
+{
+  Console.Error.WriteLine($"Failed to deserialize query file '{queryFilename}'.");
+  return;
+}
+
 var routine = query.CreateRoutine();
 
 await routine.ExecuteAsync(gitExePath, outputWriter, TimeSpan.FromSeconds(100));
 
 var afterExecution = DateTime.Now;
 
-Console.WriteLine();
-Console.WriteLine($"Processing time: {(afterExecution - beforeExecution).TotalSeconds} sec.");
+var statusWriter = ownsOutputWriter ? Console.Out : Console.Error;
+statusWriter.WriteLine();
+statusWriter.WriteLine($"Processing time: {(afterExecution - beforeExecution).TotalSeconds} sec.");
