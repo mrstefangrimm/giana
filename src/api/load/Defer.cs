@@ -1,10 +1,8 @@
-﻿using System;
-
-namespace Giana.Api.Load;
+﻿namespace Giana.Api.Load;
 
 public sealed class Defer : IDisposable
 {
-  Action _deferAction;
+  Action? _deferAction;
 
   public Defer(Action deferAction)
   {

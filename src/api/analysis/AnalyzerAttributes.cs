@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Giana.Api.Analysis;
+﻿namespace Giana.Api.Analysis;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public class AnalyzerAttribute : Attribute

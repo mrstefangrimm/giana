@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Giana.App.Shared;
+﻿namespace Giana.App.Shared;
 
 public class TimePeriod
 {

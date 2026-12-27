@@ -2,11 +2,7 @@
 // Ignore Spelling: uri
 
 using Giana.Api.Core;
-using System;
 using System.Collections.Immutable;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using File = System.IO.File;
 
 namespace Giana.Api.Load;
@@ -16,7 +12,7 @@ public sealed class GitRepository : IDisposable
   private readonly string _localPath;
   private readonly bool _isTempDir;
   private readonly string _repoName;
-  private readonly string _branch;
+  private readonly string? _branch;
   private readonly string _gitExePath;
 
   public void Dispose()
@@ -44,7 +40,7 @@ public sealed class GitRepository : IDisposable
     return new GitRepository(localCloneOrUri, false, repoName, null, gitExePath);
   }
 
-  public static GitRepository CreateFromBranch(string gitExePath, string localCloneOrUri, string branch)
+  public static GitRepository CreateFromBranch(string gitExePath, string localCloneOrUri, string? branch)
   {
     // For a specific branch, a clone is always created
     var tempDir = Actions.CreateCloneFromUriFromBranch(gitExePath, localCloneOrUri, branch);
@@ -58,7 +54,7 @@ public sealed class GitRepository : IDisposable
     return Task.Run(() => Create(gitExePath, localCloneOrUri), cancellationToken);
   }
 
-  public static Task<GitRepository> CreateFromBranchAsync(string gitExePath, string localCloneOrUri, string branch, CancellationToken cancellationToken = default)
+  public static Task<GitRepository> CreateFromBranchAsync(string gitExePath, string localCloneOrUri, string? branch, CancellationToken cancellationToken = default)
   {
     return Task.Run(() => CreateFromBranch(gitExePath, localCloneOrUri, branch), cancellationToken);
   }
@@ -93,7 +89,7 @@ public sealed class GitRepository : IDisposable
     return await Actions.RequestActiveNamesFromBranchAsync(_gitExePath, _localPath, _branch, cancellationToken);
   }
 
-  private GitRepository(string path, bool isTempDir, string repoName, string branch, string gitExePath)
+  private GitRepository(string path, bool isTempDir, string repoName, string? branch, string gitExePath)
   {
     _localPath = path;
     _isTempDir = isTempDir;

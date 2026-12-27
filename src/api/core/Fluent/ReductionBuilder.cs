@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.Linq;
+﻿using System.Collections.Immutable;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace Giana.Api.Core.Fluent;
 
@@ -45,7 +41,7 @@ public interface IReductionBuilder
 
 internal class ReductionBuilder : IReductionBuilder
 {
-  protected Reduction Query;
+  protected Reduction Query = null!;
 
   public ImmutableList<GitLogRecord> Build()
   {

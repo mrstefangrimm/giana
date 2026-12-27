@@ -2,15 +2,10 @@
 // Ignore Spelling: uri
 
 using Giana.Api.Core;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
-using System.IO;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Giana.Api.Load;
 
@@ -109,7 +104,7 @@ public static class Actions
     return ActiveNames(gitExePath, repositoryRoot, null, CancellationToken.None);
   }
 
-  public static ImmutableList<string> RequestActiveNamesFromBranch(string gitExePath, string repositoryRoot, string branch)
+  public static ImmutableList<string> RequestActiveNamesFromBranch(string gitExePath, string repositoryRoot, string? branch)
   {
     return ActiveNames(gitExePath, repositoryRoot, branch, CancellationToken.None);
   }
@@ -119,12 +114,12 @@ public static class Actions
     return Task.Run(() => ActiveNames(gitExePath, repositoryRoot, null, cancellationToken), cancellationToken);
   }
 
-  public static Task<ImmutableList<string>> RequestActiveNamesFromBranchAsync(string gitExePath, string repositoryRoot, string branch, CancellationToken cancellationToken = default)
+  public static Task<ImmutableList<string>> RequestActiveNamesFromBranchAsync(string gitExePath, string repositoryRoot, string? branch, CancellationToken cancellationToken = default)
   {
     return Task.Run(() => ActiveNames(gitExePath, repositoryRoot, branch, cancellationToken), cancellationToken);
   }
 
-  private static ImmutableList<string> ActiveNames(string gitExePath, string repositoryRoot, string branch, CancellationToken cancellationToken)
+  private static ImmutableList<string> ActiveNames(string gitExePath, string repositoryRoot, string? branch, CancellationToken cancellationToken)
   {
     ArgumentException.ThrowIfNullOrEmpty(gitExePath);
     ArgumentException.ThrowIfNullOrEmpty(repositoryRoot);
@@ -218,7 +213,7 @@ public static class Actions
     return CloneFromUri(gitExePath, uri, null, CancellationToken.None);
   }
 
-  public static string CreateCloneFromUriFromBranch(string gitExePath, string uri, string branch)
+  public static string CreateCloneFromUriFromBranch(string gitExePath, string uri, string? branch)
   {
     return CloneFromUri(gitExePath, uri, branch, CancellationToken.None);
   }
@@ -228,12 +223,12 @@ public static class Actions
     return Task.Run(() => CloneFromUri(gitExePath, uri, null, cancellationToken), cancellationToken);
   }
 
-  public static Task<string> CreateCloneFromUriFromBranchAsync(string gitExePath, string uri, string branch, CancellationToken cancellationToken = default)
+  public static Task<string> CreateCloneFromUriFromBranchAsync(string gitExePath, string uri, string? branch, CancellationToken cancellationToken = default)
   {
     return Task.Run(() => CloneFromUri(gitExePath, uri, branch, cancellationToken), cancellationToken);
   }
 
-  private static string CloneFromUri(string gitExePath, string uri, string branch, CancellationToken cancellationToken)
+  private static string CloneFromUri(string gitExePath, string uri, string? branch, CancellationToken cancellationToken)
   {
     ArgumentException.ThrowIfNullOrEmpty(gitExePath);
     ArgumentException.ThrowIfNullOrEmpty(uri);

@@ -1,14 +1,10 @@
 ﻿using Giana.Api.Analysis;
 using Giana.Api.Core;
 using Giana.Api.Load;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using static Giana.App.Shared.Calculations;
+using ExecutionContext = Giana.Api.Analysis.ExecutionContext;
 
 namespace Giana.App.Shared;
 
@@ -84,13 +80,13 @@ public static class Actions
     foreach (var analyzer in customAnalyzerTypes)
     {
       var executeMethod = analyzer.GetMethods(BindingFlags.Public | BindingFlags.Static).First(m => m.GetCustomAttribute(typeof(AnalyzerExecuteAttribute)) != null);
-      var outputFormats = executeMethod.GetCustomAttribute<AnalyzerExecuteAttribute>().AnalyzerExecute;
+      var outputFormats = executeMethod.GetCustomAttribute<AnalyzerExecuteAttribute>()!.AnalyzerExecute;
 
       var reflectionExecutor = new Action<ExecutionContext>(context =>
       {
         executeMethod.Invoke(analyzer, [context]);
       });
-      analzerExecutors.Add(analyzer.GetCustomAttribute<AnalyzerAttribute>().Analyzer, (outputFormats, reflectionExecutor));
+      analzerExecutors.Add(analyzer.GetCustomAttribute<AnalyzerAttribute>()!.Analyzer, (outputFormats, reflectionExecutor));
     }
 
     return analyzers.AddRange(analzerExecutors.ToImmutableDictionary());

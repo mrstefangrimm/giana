@@ -1,7 +1,5 @@
 ﻿using Giana.Api.Core;
 using System.Collections.Immutable;
-using System.IO;
-using System.Threading;
 
 namespace Giana.Api.Analysis;
 

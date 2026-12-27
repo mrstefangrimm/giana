@@ -1,8 +1,5 @@
 ﻿using Giana.Api.Load;
 using Giana.App.Shared;
-using System;
-using System.IO;
-using System.Linq;
 using System.Text.Json;
 
 const string gitExePathEnvName = "GitExePath";
@@ -22,7 +19,7 @@ if (idxHelp > 0)
 
 var beforeExecution = DateTime.Now;
 
-string gitExePath = Environment.GetEnvironmentVariable(gitExePathEnvName);
+string? gitExePath = Environment.GetEnvironmentVariable(gitExePathEnvName);
 if (string.IsNullOrEmpty(gitExePath))
 {
   Console.WriteLine($"environment variable '{gitExePathEnvName}' not found.");
@@ -36,7 +33,7 @@ if (!File.Exists(gitExePath))
 }
 
 string queryFilename;
-TextWriter outputWriter = null;
+TextWriter? outputWriter = null;
 bool ownsOutputWriter = false;
 
 using var defer = new Defer(() =>

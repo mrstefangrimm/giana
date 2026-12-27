@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Immutable;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.Collections.Immutable;
 
 namespace Giana.Api.Core;
 
@@ -9,7 +6,7 @@ public sealed class LazyRecords<RecordType>
 {
   private readonly Func<IImmutableList<RecordType>> _valueFactory;
   private readonly Lock _sync = new();
-  private IImmutableList<RecordType> _value;
+  private IImmutableList<RecordType>? _value;
 
   public LazyRecords(Func<IImmutableList<RecordType>> valueFactory)
   {

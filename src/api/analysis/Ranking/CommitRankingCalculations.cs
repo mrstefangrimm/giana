@@ -1,6 +1,5 @@
 ﻿using Giana.Api.Core;
 using System.Collections.Immutable;
-using System.Linq;
 
 namespace Giana.Api.Analysis.Ranking;
 
