@@ -24,7 +24,7 @@ public class GitlabTest
     DateTime entriesTo = new DateTime(2025, 11, 01, 0, 0, 0, DateTimeKind.Utc);
     DateTime commitsSince = new DateTime(2020, 01, 01, 0, 0, 0, DateTimeKind.Utc);
 
-    var repository = await GitRepository.CreateFromBranchAsync(GitExePath, gitRepository, branch, TestContext.Current.CancellationToken);
+    var repository = await GitRepository.CreateFromBranchAsync(GitExePath, gitRepository, branch, TestContext.Current.CancellationToken, commitsSince);
 
     var records = await repository.LogAsync(commitsSince);
     records = records.WithTimeRange(entriesFrom, entriesTo);
