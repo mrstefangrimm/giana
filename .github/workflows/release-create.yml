@@ -1,4 +1,4 @@
-name: Release Create Docker Image and Github Release
+name: Create Docker Image and Github Release
 
 on:
   workflow_dispatch:
@@ -6,6 +6,7 @@ on:
       tag:
         description: |
           Release tag, for example 0.1.0.
+          
           Create and push a release branch first (e.g. release/0.1.0), then tag on this branch.
         required: true
         type: string
@@ -16,14 +17,18 @@ permissions:
 jobs:
   set_version:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.set_version.outputs.version }}
     steps:
-    - name: Set VERSION variable from path
+    - name: Set VERSION output variable from the path
+      id: set_version
       run: |
         VERSION="${GITHUB_REF_NAME/release\/}"
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
+        echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
         echo "$VERSION"
 
   docker_release:
+    needs: set_version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,9 +49,10 @@ jobs:
         context: .
         file: ./src/Dockerfile
         push: true
-        tags: ${{ secrets.DOCKERHUB_USERNAME }}/giana:${{ env.VERSION }}
+        tags: ${{ secrets.DOCKERHUB_USERNAME }}/giana:${{ needs.set_version.outputs.version }}
 
   github_release:
+    needs: set_version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -64,11 +70,11 @@ jobs:
       run: |
         cd publish
         chmod 774 ./Giana.App.Cmd.sh
-        zip -r ../giana-${{ env.VERSION }}.zip .
+        zip -r ../giana-${{ needs.set_version.outputs.version }}.zip .
     - name: Create release
       uses: softprops/action-gh-release@v3
       with:
-         tag_name: v${{ env.VERSION }}
-         name: giana-${{ env.VERSION }}
+         tag_name: v${{ needs.set_version.outputs.version }}
+         name: giana-${{ needs.set_version.outputs.version }}
          generate_release_notes: true
-         files: giana-${{ env.VERSION }}.zip
+         files: giana-${{ needs.set_version.outputs.version }}.zip
