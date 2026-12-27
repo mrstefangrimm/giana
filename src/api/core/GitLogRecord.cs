@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Giana.Api.Core;
+﻿namespace Giana.Api.Core;
 
 public record GitLogRecord(
   string RepoName,

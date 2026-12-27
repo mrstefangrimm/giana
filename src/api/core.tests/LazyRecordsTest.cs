@@ -80,5 +80,26 @@ public class LazyRecordsTest
     value2.Should().BeSameAs(value1);
   }
 
+  [Fact]
+  public async Task ValueAsync_CalledConcurrently_InvokesFactoryOnce()
+  {
+    int factoryCalls = 0;
+    var lazyRecords = new LazyRecords<TestRecord>(() =>
+    {
+      Interlocked.Increment(ref factoryCalls);
+      Thread.Sleep(20);
+      return ImmutableList.Create(new TestRecord("id", "data"));
+    });
+
+    var tasks = Enumerable.Range(0, 16)
+      .Select(_ => lazyRecords.ValueAsync)
+      .ToArray();
+
+    var results = await Task.WhenAll(tasks);
+
+    factoryCalls.Should().Be(1);
+    results.Should().OnlyContain(r => ReferenceEquals(r, results[0]));
+  }
+
   private record TestRecord(string Id, string Data);
 }

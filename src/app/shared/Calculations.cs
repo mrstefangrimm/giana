@@ -1,11 +1,8 @@
-﻿using Giana.Api.Analysis;
-using Giana.Api.Core;
-using System;
-using System.Collections.Generic;
+﻿using Giana.Api.Core;
 using System.Collections.Immutable;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using ExecutionContext = Giana.Api.Analysis.ExecutionContext;
 
 namespace Giana.App.Shared;
 
@@ -48,23 +45,19 @@ public static class Calculations
 
     if (query.Includes.Names.Any())
     {
-      var expr = string.Join('|', query.Includes.Names);
-      routine.Reductions.Add((Api.Core.Calculations.IncludeName, new Regex(expr)));
+      routine.Reductions.Add((Api.Core.Calculations.IncludeName, CombinePatterns(query.Includes.Names)));
     }
     if (query.Includes.Commits.Any())
     {
-      var expr = string.Join('|', query.Includes.Commits);
-      routine.Reductions.Add((Api.Core.Calculations.IncludeCommit, new Regex(expr)));
+      routine.Reductions.Add((Api.Core.Calculations.IncludeCommit, CombinePatterns(query.Includes.Commits)));
     }
     if (query.Includes.Authors.Any())
     {
-      var expr = string.Join('|', query.Includes.Authors);
-      routine.Reductions.Add((Api.Core.Calculations.IncludeAuthor, new Regex(expr)));
+      routine.Reductions.Add((Api.Core.Calculations.IncludeAuthor, CombinePatterns(query.Includes.Authors)));
     }
     if (query.Includes.Messages.Any())
     {
-      var expr = string.Join('|', query.Includes.Messages);
-      routine.Reductions.Add((Api.Core.Calculations.IncludeMessage, new Regex(expr)));
+      routine.Reductions.Add((Api.Core.Calculations.IncludeMessage, CombinePatterns(query.Includes.Messages)));
     }
 
     foreach (var name in query.Excludes.Names)
@@ -87,6 +80,11 @@ public static class Calculations
     routine.Analyze = analyzer.Value.Execute;
 
     return routine;
+  }
+
+  private static Regex CombinePatterns(IEnumerable<string> patterns)
+  {
+    return new Regex(string.Join('|', patterns.Select(pattern => $"(?:{pattern})")));
   }
 
   public static string Name([CallerMemberName] string callingMethod = "")

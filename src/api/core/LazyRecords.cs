@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Immutable;
-using System.Threading.Tasks;
+﻿using System.Collections.Immutable;
 
 namespace Giana.Api.Core;
 
 public sealed class LazyRecords<RecordType>
 {
   private readonly Func<IImmutableList<RecordType>> _valueFactory;
-  private IImmutableList<RecordType> _value;
+  private readonly Lock _sync = new();
+  private IImmutableList<RecordType>? _value;
 
   public LazyRecords(Func<IImmutableList<RecordType>> valueFactory)
   {
@@ -28,18 +27,24 @@ public sealed class LazyRecords<RecordType>
 
   public bool Reset()
   {
-    bool changed = _value != null;
-    _value = null;
+    lock (_sync)
+    {
+      bool changed = _value != null;
+      _value = null;
 
-    return changed;
+      return changed;
+    }
   }
 
   public IImmutableList<RecordType> Value
   {
     get
     {
-      _value = _value ?? _valueFactory();
-      return _value;
+      lock (_sync)
+      {
+        _value ??= _valueFactory();
+        return _value;
+      }
     }
   }
 

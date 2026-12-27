@@ -2,11 +2,7 @@
 // Ignore Spelling: uri
 
 using Giana.Api.Core;
-using System;
 using System.Collections.Immutable;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using File = System.IO.File;
 
 namespace Giana.Api.Load;
@@ -16,7 +12,7 @@ public sealed class GitRepository : IDisposable
   private readonly string _localPath;
   private readonly bool _isTempDir;
   private readonly string _repoName;
-  private readonly string _branch;
+  private readonly string? _branch;
   private readonly string _gitExePath;
 
   public void Dispose()
@@ -30,11 +26,11 @@ public sealed class GitRepository : IDisposable
     GC.SuppressFinalize(this);
   }
 
-  public static GitRepository Create(string gitExePath, string localCloneOrUri)
+  public static GitRepository Create(string gitExePath, string localCloneOrUri, DateTime commitsSince = default, TimeSpan timeout = default)
   {
     if (!Directory.Exists(localCloneOrUri))
     {
-      var tempDir = Actions.CreateCloneFromUri(gitExePath, localCloneOrUri);
+      var tempDir = Actions.CreateCloneFromUri(gitExePath, localCloneOrUri, commitsSince, timeout);
       var repoNameFromTemp = Actions.RequestRepositoryName(gitExePath, tempDir);
 
       return new GitRepository(tempDir, true, repoNameFromTemp, null, gitExePath);
@@ -44,23 +40,23 @@ public sealed class GitRepository : IDisposable
     return new GitRepository(localCloneOrUri, false, repoName, null, gitExePath);
   }
 
-  public static GitRepository CreateFromBranch(string gitExePath, string localCloneOrUri, string branch)
+  public static GitRepository CreateFromBranch(string gitExePath, string localCloneOrUri, string? branch, DateTime commitsSince = default, TimeSpan timeout = default)
   {
     // For a specific branch, a clone is always created
-    var tempDir = Actions.CreateCloneFromUriFromBranch(gitExePath, localCloneOrUri, branch);
+    var tempDir = Actions.CreateCloneFromUriFromBranch(gitExePath, localCloneOrUri, branch, commitsSince, timeout);
     var repoNameFromTemp = Actions.RequestRepositoryName(gitExePath, tempDir);
 
     return new GitRepository(tempDir, true, repoNameFromTemp, branch, gitExePath);
   }
 
-  public static Task<GitRepository> CreateAsync(string gitExePath, string localCloneOrUri, CancellationToken cancellationToken = default)
+  public static Task<GitRepository> CreateAsync(string gitExePath, string localCloneOrUri, CancellationToken cancellationToken = default, DateTime commitsSince = default, TimeSpan timeout = default)
   {
-    return Task.Run(() => Create(gitExePath, localCloneOrUri), cancellationToken);
+    return Task.Run(() => Create(gitExePath, localCloneOrUri, commitsSince, timeout), cancellationToken);
   }
 
-  public static Task<GitRepository> CreateFromBranchAsync(string gitExePath, string localCloneOrUri, string branch, CancellationToken cancellationToken = default)
+  public static Task<GitRepository> CreateFromBranchAsync(string gitExePath, string localCloneOrUri, string? branch, CancellationToken cancellationToken = default, DateTime commitsSince = default, TimeSpan timeout = default)
   {
-    return Task.Run(() => CreateFromBranch(gitExePath, localCloneOrUri, branch), cancellationToken);
+    return Task.Run(() => CreateFromBranch(gitExePath, localCloneOrUri, branch, commitsSince, timeout), cancellationToken);
   }
 
   public ImmutableList<GitLogRecord> Log(DateTime commitsSince = default)
@@ -93,7 +89,7 @@ public sealed class GitRepository : IDisposable
     return await Actions.RequestActiveNamesFromBranchAsync(_gitExePath, _localPath, _branch, cancellationToken);
   }
 
-  private GitRepository(string path, bool isTempDir, string repoName, string branch, string gitExePath)
+  private GitRepository(string path, bool isTempDir, string repoName, string? branch, string gitExePath)
   {
     _localPath = path;
     _isTempDir = isTempDir;

@@ -31,7 +31,7 @@ public class AppSharedTestBase
   }
 
   /// <summary>
-  /// commit abc by Joe, 2024-12-20
+  /// commit 0001 by Joe, 2024-12-20
   ///   Readme.md
   ///   Folder1/Folder1.csproj
   ///   Folder1/File1A.cs
@@ -39,12 +39,12 @@ public class AppSharedTestBase
   ///   Folder2/Folder21/File21A.cs
   ///   Folder2/Folder21/File21B.cs
   ///
-  /// commit bcd by Anna, 2024-12-21
+  /// commit 0002 by Anna, 2024-12-21
   ///   Readme.md
   ///   Contribute.md
   ///   Properties/launchSettings.json
   /// 
-  ///  commit cde by Joe, 2025-02-01
+  ///  commit 0003 by Joe, 2025-02-01
   ///    Readme.md
   ///    Contribute.md
   ///    Folder1/File1A.cs
@@ -52,20 +52,20 @@ public class AppSharedTestBase
   /// <returns></returns>
   private static IEnumerable<GitLogRecord> GitLogData()
   {
-    yield return new GitLogRecord("Gina", "Readme.md", "abc", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Folder1/Folder1.csproj", "abc", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Folder1/File1A.cs", "abc", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Folder2/Folder2.csproj", "abc", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Folder2/Folder21/File21A.cs", "abc", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Folder2/Folder21/File21B.cs", "abc", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Readme.md", "0001", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Folder1/Folder1.csproj", "0001", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Folder1/File1A.cs", "0001", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Folder2/Folder2.csproj", "0001", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Folder2/Folder21/File21A.cs", "0001", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Folder2/Folder21/File21B.cs", "0001", "Joe", "First commit.", DateTime.Parse("2024-12-20T19:35:00Z", Fmt));
 
-    yield return new GitLogRecord("Gina", "Readme.md", "bcd", "Anna", "Second commit.", DateTime.Parse("2024-12-21T18:00:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Contribute.md", "bcd", "Anna", "Second commit.", DateTime.Parse("2024-12-21T18:00:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Properties/launchSettings.json", "bcd", "Anna", "Second commit.", DateTime.Parse("2024-12-21T18:00:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Readme.md", "0002", "Anna", "Second commit.", DateTime.Parse("2024-12-21T18:00:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Contribute.md", "0002", "Anna", "Second commit.", DateTime.Parse("2024-12-21T18:00:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Properties/launchSettings.json", "0002", "Anna", "Second commit.", DateTime.Parse("2024-12-21T18:00:00Z", Fmt));
 
-    yield return new GitLogRecord("Gina", "Readme.md", "cde", "Joe", "Third commit.", DateTime.Parse("2025-02-01T10:00:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Contribute.md", "cde", "Joe", "Third commit.", DateTime.Parse("2025-02-01T10:00:00Z", Fmt));
-    yield return new GitLogRecord("Gina", "Folder1/File1A.cs", "cde", "Joe", "Third commit.", DateTime.Parse("2025-02-01T10:00:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Readme.md", "0003", "Joe", "Third commit.", DateTime.Parse("2025-02-01T10:00:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Contribute.md", "0003", "Joe", "Third commit.", DateTime.Parse("2025-02-01T10:00:00Z", Fmt));
+    yield return new GitLogRecord("Gina", "Folder1/File1A.cs", "0003", "Joe", "Third commit.", DateTime.Parse("2025-02-01T10:00:00Z", Fmt));
   }
 
   private static IDictionary<string, (string[], Action<ExecutionContext>)> GetTestAnalyzers()

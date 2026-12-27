@@ -1,5 +1,4 @@
 ﻿using System.Collections.Immutable;
-using System.IO;
 
 namespace Giana.Api.Analysis.Coupling;
 

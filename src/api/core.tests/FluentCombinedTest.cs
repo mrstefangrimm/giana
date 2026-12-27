@@ -28,7 +28,7 @@ public class FluentCombinedTest : FluentTestBase
   [Fact]
   public void Include_Elements_ReturnsSecondCommitFirstElement()
     => TestRecords
-    .Include().Commit("bcd")
+    .Include().Commit("0002")
     .Elements().In(0, 1)
     .Build()
     .Should().HaveCount(1)

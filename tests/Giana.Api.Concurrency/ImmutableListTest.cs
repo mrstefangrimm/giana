@@ -9,7 +9,7 @@ namespace Giana.Api.Concurrency;
 public class ImmutableListTest
 {
   private readonly Random _random = new Random();
-  private static readonly object Lock = new object();
+  private static readonly System.Threading.Lock SyncLock = new();
 
   [Fact]
   public async Task AddRange_CalledFromDifferentTasks_ItemsAreNotMixed()
@@ -26,7 +26,7 @@ public class ImmutableListTest
       });
       task.GetAwaiter().OnCompleted(() =>
       {
-        lock (Lock)
+        lock (SyncLock)
         {
           mergedRecords = mergedRecords.AddRange(task.Result);
         }

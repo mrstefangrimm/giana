@@ -1,20 +1,16 @@
 ﻿using Giana.Api.Analysis;
 using Giana.Api.Core;
 using Giana.Api.Load;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using static Giana.App.Shared.Calculations;
+using ExecutionContext = Giana.Api.Analysis.ExecutionContext;
 
 namespace Giana.App.Shared;
 
 public static class Actions
 {
-  private static readonly object Lock = new object();
+  private static readonly System.Threading.Lock SyncLock = new();
 
   public static async Task ExecuteAsync(this Routine routine, string gitExePath, TextWriter outputWriter, TimeSpan timeout)
   {
@@ -27,22 +23,16 @@ public static class Actions
     {
       await Parallel.ForEachAsync(routine.Sources, cancellationSource.Token, async (source, cancellationToken) =>
       {
-        GitRepository gitRepo;
-        
-        if (source.Contains("#"))
-        {
-          var branchAndSource = source.Split("#");
-          gitRepo = await GitRepository.CreateFromBranchAsync(gitExePath, branchAndSource[1], branchAndSource[0], cancellationToken);
-        }
-        else
-        {
-          gitRepo = await GitRepository.CreateAsync(gitExePath, source, cancellationToken);
-        }
+        var commitsSince = routine.CommitsSince ?? default;
+        using GitRepository gitRepo = source.Contains('#')
+          ? await CreateRepoFromBranchAsync(gitExePath, source, cancellationToken, commitsSince, timeout)
+          : await GitRepository.CreateAsync(gitExePath, source, cancellationToken, commitsSince, timeout);
+
         cancellationToken.ThrowIfCancellationRequested();
 
-        var records = await gitRepo.LogAsync(cancellationToken, routine.CommitsSince ?? default);
+        var records = await gitRepo.LogAsync(cancellationToken, commitsSince);
 
-        records = records.Where(x => routine.TimeRanges.Count == 0 || routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End)).ToImmutableList();
+        records = [.. records.Where(x => routine.TimeRanges.Count == 0 || routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End))];
 
         foreach (var renameAuthor in routine.Renames)
         {
@@ -54,20 +44,17 @@ public static class Actions
           records = reduction.Invoke(records, reduction.Argument);
         }
 
-        lock (Lock)
+        // reducedNamesFromRecords can include historical items which are no longer active.
+        var reducedNamesFromRecords = records.Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
+        var reducedActiveNames = (await gitRepo.ActiveNamesAsync(cancellationToken))
+          .Where(reducedNamesFromRecords.Contains)
+          .ToArray();
+
+        lock (SyncLock)
         {
           reducedRecords = reducedRecords.AddRange(records);
-        }
-
-        // reducedNamesFromRecords can include historical items which are no longer active.
-        var reducedNamesFromRecords = reducedRecords.Select(x => x.Name).Distinct();
-        var reducedActiveNames = (await gitRepo.ActiveNamesAsync(cancellationToken)).Where(x => reducedNamesFromRecords.Contains(x));
-        lock (Lock)
-        {
           allActiveNames = allActiveNames.AddRange(reducedActiveNames);
         }
-
-        gitRepo.Dispose();
       });
 
       routine.Analyze(new Api.Analysis.ExecutionContext(reducedRecords, allActiveNames, routine.OutputFormat, outputWriter, cancellationSource.Token));
@@ -76,6 +63,12 @@ public static class Actions
     {
       Console.WriteLine($"`{Name()}` timeout of {(int)timeout.TotalMilliseconds} ms reached. Ended without results.");
     }
+  }
+
+  private static Task<GitRepository> CreateRepoFromBranchAsync(string gitExePath, string source, System.Threading.CancellationToken cancellationToken, DateTime commitsSince, TimeSpan timeout)
+  {
+    var branchAndSource = source.Split('#', 2);
+    return GitRepository.CreateFromBranchAsync(gitExePath, branchAndSource[1], branchAndSource[0], cancellationToken, commitsSince, timeout);
   }
 
   public static IImmutableDictionary<string, (string[], Action<ExecutionContext>)> WithCustomAnalyzers(this IImmutableDictionary<string, (string[], Action<ExecutionContext>)> analyzers, string assemblyString)
@@ -88,13 +81,13 @@ public static class Actions
     foreach (var analyzer in customAnalyzerTypes)
     {
       var executeMethod = analyzer.GetMethods(BindingFlags.Public | BindingFlags.Static).First(m => m.GetCustomAttribute(typeof(AnalyzerExecuteAttribute)) != null);
-      var outputFormats = executeMethod.GetCustomAttribute<AnalyzerExecuteAttribute>().AnalyzerExecute;
+      var outputFormats = executeMethod.GetCustomAttribute<AnalyzerExecuteAttribute>()!.AnalyzerExecute;
 
       var reflectionExecutor = new Action<ExecutionContext>(context =>
       {
         executeMethod.Invoke(analyzer, [context]);
       });
-      analzerExecutors.Add(analyzer.GetCustomAttribute<AnalyzerAttribute>().Analyzer, (outputFormats, reflectionExecutor));
+      analzerExecutors.Add(analyzer.GetCustomAttribute<AnalyzerAttribute>()!.Analyzer, (outputFormats, reflectionExecutor));
     }
 
     return analyzers.AddRange(analzerExecutors.ToImmutableDictionary());

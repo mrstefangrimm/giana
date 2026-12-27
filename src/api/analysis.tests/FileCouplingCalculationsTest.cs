@@ -9,10 +9,12 @@ public class FileCouplingCalculationsTest : CalculationsTestBase
   public void CreateFileCouplingList_WithTestRecords_CouplingCountIsCorrect()
   {
     var result = TestRecords.CreateFileCouplingList(ActiveNames);
-    Assert.Null(result.FirstOrDefault(x => x.Name1 == "Contribute.md" || x.Name2 == "Contribute.md")); // Contribute.md is not in _activeNames.
-    Assert.Null(result.FirstOrDefault(x => x.Name1 == x.Name2));
+    Assert.Null(result.FirstOrDefault(x => x.Name1 == "Contribute.md" || x.Name2 == "Contribute.md")); // Contribute.md is not in ActiveNames.
+    Assert.Null(result.FirstOrDefault(x => x.Name1 == x.Name2)); // No self-coupling.
     TestCouplingCount(result, "Readme.md", "Folder1/File1A.cs", 2);
     TestCouplingCount(result, "Readme.md", "Folder2/Folder21/File21A.cs", 1);
+    TestCouplingCount(result, "Readme.md", "Properties/launchSettings.json", 1);
+    TestCouplingCount(result, "Folder1/Folder1.csproj", "Folder1/File1A.cs", 1);
   }
 
   private static void TestCouplingCount(IImmutableList<FileCoupling> result, string name1, string name2, int count)

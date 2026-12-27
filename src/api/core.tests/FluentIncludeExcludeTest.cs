@@ -42,9 +42,9 @@ public class FluentIncludeExcludeTest : FluentTestBase
   public void IncludeCommit_KnownCommit_ReturnsCommitsRecords()
   => TestRecords
   .Include()
-  .Commit("bcd")
+  .Commit("0002")
   .Build()
-  .Should().OnlyContain(item => item.Commit == "bcd");
+  .Should().OnlyContain(item => item.Commit == "0002");
 
   [Fact]
   public void IncludeCommit_UnknownCommit_ReturnsEmptyList()
@@ -58,10 +58,10 @@ public class FluentIncludeExcludeTest : FluentTestBase
   public void ExcludeCommit_KnownCommit_ReturnsAllButCommitsRecords()
     => TestRecords
     .Exclude()
-    .Commit("abc")
+    .Commit("0001")
     .Build()
-    .Should().NotContain(item => item.Commit == "abc")
-    .And.Contain(item => item.Commit == "bcd" || item.Commit == "cde");
+    .Should().NotContain(item => item.Commit == "0001")
+    .And.Contain(item => item.Commit == "0002" || item.Commit == "0003");
 
   [Fact]
   public void ExcludeCommit_UnknownCommit_ReturnsAllRecords()
@@ -110,8 +110,8 @@ public class FluentIncludeExcludeTest : FluentTestBase
     .Include()
     .Message(new Regex("^(First|Third).*"))
     .Build()
-    .Should().Contain(item => item.Commit == "abc" || item.Commit == "cde")
-    .And.NotContain(item => item.Commit == "bcd");
+    .Should().Contain(item => item.Commit == "0001" || item.Commit == "0003")
+    .And.NotContain(item => item.Commit == "0002");
 
   [Fact]
   public void IncludeMessage_UnknownMessage_ReturnsEmptyList()
@@ -127,8 +127,8 @@ public class FluentIncludeExcludeTest : FluentTestBase
     .Exclude()
     .Message(new Regex("^(Second|Third).*"))
     .Build()
-    .Should().Contain(item => item.Commit == "abc")
-    .And.NotContain(item => item.Commit == "bcd" || item.Commit == "cde");
+    .Should().Contain(item => item.Commit == "0001")
+    .And.NotContain(item => item.Commit == "0002" || item.Commit == "0003");
 
   [Fact]
   public void ExcludeMessage_UnknownMessage_ReturnsAllRecords()
@@ -137,4 +137,37 @@ public class FluentIncludeExcludeTest : FluentTestBase
     .Message(new Regex("^Forth.*"))
     .Build()
     .Should().HaveCount(TestRecords.Count);
+
+  [Fact]
+  public void ExcludeAuthor_DuplicateRecords_PreservesDuplicates()
+  {
+    var duplicated = TestRecords.AddRange(TestRecords);
+    duplicated
+      .Exclude()
+      .Author("unknown")
+      .Build()
+      .Should().HaveCount(duplicated.Count);
+  }
+
+  [Fact]
+  public void IncludeAndExclude_StringAndRegexOverloads_WorkConsistently()
+  {
+    TestRecords.Include().Name(".*File.*A.cs").Build()
+      .Should().Contain(item => item.Name == "Folder1/File1A.cs");
+
+    TestRecords.Include().Message("^First.*").Build()
+      .Should().OnlyContain(item => item.Commit == "0001");
+
+    TestRecords.Include().Author(new Regex("^Jo")).Build()
+      .Should().OnlyContain(item => item.Author == "Joe");
+
+    TestRecords.Include().Commit(new Regex("^000[12]$")).Build()
+      .Should().NotContain(item => item.Commit == "0003");
+
+    TestRecords.Exclude().Author(new Regex("^An")).Build()
+      .Should().NotContain(item => item.Author == "Anna");
+
+    TestRecords.Exclude().Commit(new Regex("^0001$")).Build()
+      .Should().NotContain(item => item.Commit == "0001");
+  }
 }
