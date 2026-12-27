@@ -28,4 +28,15 @@ public class FluentRenameTest : FluentTestBase
     .Author("Anna", "Jim")
     .Build()
     .Should().Contain(item => item.Author == "Anna").And.Contain(item => item.Author == "Joe");
+
+  [Fact]
+  public void RenameAuthor_ChainedRenames_AppliesInOrder()
+    => TestRecords
+    .Rename()
+    .Author("Bob", "Joe")
+    .And("Robert", "Bob")
+    .Build()
+    .Should().NotContain(item => item.Author == "Joe" || item.Author == "Bob")
+    .And.Contain(item => item.Author == "Robert")
+    .And.Contain(item => item.Author == "Anna");
 }

@@ -117,4 +117,26 @@ public class CalculationsTest : AppSharedTestBase
 
     Assert.Throws<InvalidOperationException>(() => query.CreateRoutine(TestAnalyzers));
   }
+
+  [Fact]
+  public void CreateRoutine_WithScopedRegexOptionsInIncludes_DoesNotLeakAcrossAlternation()
+  {
+    var query = new Query
+    {
+      Sources = ["https://test"],
+      Analyzer = "file-ranking",
+      OutputFormat = "csv",
+      Includes = new Reduction
+      {
+        Names = ["(?i)^readme\\.md$", "^folder1/.*"]
+      }
+    };
+
+    var routine = query.CreateRoutine();
+    var reduction = routine.Reductions.Single();
+    var result = reduction.Invoke(TestRecords, reduction.Argument);
+
+    result.Should().Contain(x => x.Name == "Readme.md")
+      .And.NotContain(x => x.Name.StartsWith("Folder1/"));
+  }
 }

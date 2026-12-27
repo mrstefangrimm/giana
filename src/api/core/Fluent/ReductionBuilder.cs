@@ -49,18 +49,23 @@ internal class ReductionBuilder : IReductionBuilder
 
   public ImmutableList<GitLogRecord> Build()
   {
-    ImmutableList<GitLogRecord> reducedList = [.. Query.LazyRecords.Value
-      .Where(item => Query.TimePeriods.Count == 0 || Query.TimePeriods.Any(tp => tp.Begin <= item.Date && item.Date <= tp.End))];
+    IEnumerable<GitLogRecord> reducedList = Query.LazyRecords.Value
+      .Where(item => Query.TimePeriods.Count == 0 || Query.TimePeriods.Any(tp => tp.Begin <= item.Date && item.Date <= tp.End));
 
-    foreach (var renameItem in Query.RenameAuthors)
+    if (Query.RenameAuthors.Count > 0)
     {
-      reducedList = [.. reducedList.Select(rec => new GitLogRecord(
-        Author: rec.Author == renameItem.From ? renameItem.To : rec.Author,
-        RepoName: rec.RepoName,
-        Commit: rec.Commit,
-        Date: rec.Date,
-        Message: rec.Message,
-        Name: rec.Name))];
+      reducedList = reducedList.Select(rec =>
+      {
+        string author = rec.Author;
+        foreach (var renameItem in Query.RenameAuthors)
+        {
+          if (author == renameItem.From)
+          {
+            author = renameItem.To;
+          }
+        }
+        return author == rec.Author ? rec : rec with { Author = author };
+      });
     }
 
     var includedNames = reducedList.Where(item =>
