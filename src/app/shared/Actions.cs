@@ -23,13 +23,14 @@ public static class Actions
     {
       await Parallel.ForEachAsync(routine.Sources, cancellationSource.Token, async (source, cancellationToken) =>
       {
+        var commitsSince = routine.CommitsSince ?? default;
         using GitRepository gitRepo = source.Contains('#')
-          ? await CreateRepoFromBranchAsync(gitExePath, source, cancellationToken)
-          : await GitRepository.CreateAsync(gitExePath, source, cancellationToken);
+          ? await CreateRepoFromBranchAsync(gitExePath, source, cancellationToken, commitsSince, timeout)
+          : await GitRepository.CreateAsync(gitExePath, source, cancellationToken, commitsSince, timeout);
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var records = await gitRepo.LogAsync(cancellationToken, routine.CommitsSince ?? default);
+        var records = await gitRepo.LogAsync(cancellationToken, commitsSince);
 
         records = [.. records.Where(x => routine.TimeRanges.Count == 0 || routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End))];
 
@@ -64,10 +65,10 @@ public static class Actions
     }
   }
 
-  private static Task<GitRepository> CreateRepoFromBranchAsync(string gitExePath, string source, System.Threading.CancellationToken cancellationToken)
+  private static Task<GitRepository> CreateRepoFromBranchAsync(string gitExePath, string source, System.Threading.CancellationToken cancellationToken, DateTime commitsSince, TimeSpan timeout)
   {
     var branchAndSource = source.Split('#', 2);
-    return GitRepository.CreateFromBranchAsync(gitExePath, branchAndSource[1], branchAndSource[0], cancellationToken);
+    return GitRepository.CreateFromBranchAsync(gitExePath, branchAndSource[1], branchAndSource[0], cancellationToken, commitsSince, timeout);
   }
 
   public static IImmutableDictionary<string, (string[], Action<ExecutionContext>)> WithCustomAnalyzers(this IImmutableDictionary<string, (string[], Action<ExecutionContext>)> analyzers, string assemblyString)

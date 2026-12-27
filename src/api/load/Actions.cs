@@ -211,27 +211,27 @@ public static class Actions
   }
 
 
-  public static string CreateCloneFromUri(string gitExePath, string uri)
+  public static string CreateCloneFromUri(string gitExePath, string uri, DateTime commitsSince = default, TimeSpan timeout = default)
   {
-    return CloneFromUri(gitExePath, uri, null, CancellationToken.None);
+    return CloneFromUri(gitExePath, uri, null, CancellationToken.None, commitsSince, timeout);
   }
 
-  public static string CreateCloneFromUriFromBranch(string gitExePath, string uri, string? branch)
+  public static string CreateCloneFromUriFromBranch(string gitExePath, string uri, string? branch, DateTime commitsSince = default, TimeSpan timeout = default)
   {
-    return CloneFromUri(gitExePath, uri, branch, CancellationToken.None);
+    return CloneFromUri(gitExePath, uri, branch, CancellationToken.None, commitsSince, timeout);
   }
 
-  public static Task<string> CreateCloneFromUriAsync(string gitExePath, string uri, CancellationToken cancellationToken = default)
+  public static Task<string> CreateCloneFromUriAsync(string gitExePath, string uri, CancellationToken cancellationToken = default, DateTime commitsSince = default, TimeSpan timeout = default)
   {
-    return Task.Run(() => CloneFromUri(gitExePath, uri, null, cancellationToken), cancellationToken);
+    return Task.Run(() => CloneFromUri(gitExePath, uri, null, cancellationToken, commitsSince, timeout), cancellationToken);
   }
 
-  public static Task<string> CreateCloneFromUriFromBranchAsync(string gitExePath, string uri, string? branch, CancellationToken cancellationToken = default)
+  public static Task<string> CreateCloneFromUriFromBranchAsync(string gitExePath, string uri, string? branch, CancellationToken cancellationToken = default, DateTime commitsSince = default, TimeSpan timeout = default)
   {
-    return Task.Run(() => CloneFromUri(gitExePath, uri, branch, cancellationToken), cancellationToken);
+    return Task.Run(() => CloneFromUri(gitExePath, uri, branch, cancellationToken, commitsSince, timeout), cancellationToken);
   }
 
-  private static string CloneFromUri(string gitExePath, string uri, string? branch, CancellationToken cancellationToken)
+  private static string CloneFromUri(string gitExePath, string uri, string? branch, CancellationToken cancellationToken, DateTime commitsSince, TimeSpan timeout)
   {
     ArgumentException.ThrowIfNullOrEmpty(gitExePath);
     ArgumentException.ThrowIfNullOrEmpty(uri);
@@ -251,6 +251,10 @@ public static class Actions
         args.Add("--branch");
         args.Add(branch);
       }
+      if (commitsSince != default)
+      {
+        args.Add($"--shallow-since={commitsSince.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+      }
       args.Add(uri);
       args.Add(tempPath);
 
@@ -260,7 +264,19 @@ public static class Actions
       var stdoutTask = cloneProcess.StandardOutput.ReadToEndAsync(CancellationToken.None);
       var stderrTask = cloneProcess.StandardError.ReadToEndAsync(CancellationToken.None);
 
-      cloneProcess.WaitForExit();
+      if (timeout > TimeSpan.Zero)
+      {
+        if (!cloneProcess.WaitForExit((int)timeout.TotalMilliseconds))
+        {
+          TerminateProcess(cloneProcess);
+          cloneProcess.WaitForExit();
+          throw new TimeoutException("git clone timed out because the commitsSince argument is too far in the past.");
+        }
+      }
+      else
+      {
+        cloneProcess.WaitForExit();
+      }
       cancellationToken.ThrowIfCancellationRequested();
 
       _ = stdoutTask.GetAwaiter().GetResult();
