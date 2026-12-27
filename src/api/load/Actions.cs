@@ -42,7 +42,6 @@ public static class Actions
     {
       if (cancellationToken.IsCancellationRequested)
       {
-        stoppedEarly = true;
         TerminateProcess(gitProcess);
         throw new OperationCanceledException(cancellationToken);
       }
@@ -70,7 +69,6 @@ public static class Actions
         if (parsedCommit.Date < commitsSince)
         {
           stoppedEarly = true;
-          TerminateProcess(gitProcess);
           break;
         }
 
@@ -80,8 +78,13 @@ public static class Actions
 
     if (stoppedEarly)
     {
-      TerminateProcess(gitProcess);
-      gitProcess.WaitForExit();
+      gitProcess.StandardOutput.Close();
+      gitProcess.StandardError.Close();
+      if (!gitProcess.WaitForExit(2000))
+      {
+        TerminateProcess(gitProcess);
+        gitProcess.WaitForExit();
+      }
     }
     else
     {
