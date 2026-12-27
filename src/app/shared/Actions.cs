@@ -14,7 +14,7 @@ namespace Giana.App.Shared;
 
 public static class Actions
 {
-  private static readonly object Lock = new object();
+  private static readonly System.Threading.Lock SyncLock = new();
 
   public static async Task ExecuteAsync(this Routine routine, string gitExePath, TextWriter outputWriter, TimeSpan timeout)
   {
@@ -27,17 +27,10 @@ public static class Actions
     {
       await Parallel.ForEachAsync(routine.Sources, cancellationSource.Token, async (source, cancellationToken) =>
       {
-        GitRepository gitRepo;
-        
-        if (source.Contains("#"))
-        {
-          var branchAndSource = source.Split("#");
-          gitRepo = await GitRepository.CreateFromBranchAsync(gitExePath, branchAndSource[1], branchAndSource[0], cancellationToken);
-        }
-        else
-        {
-          gitRepo = await GitRepository.CreateAsync(gitExePath, source, cancellationToken);
-        }
+        using GitRepository gitRepo = source.Contains('#')
+          ? await CreateRepoFromBranchAsync(gitExePath, source, cancellationToken)
+          : await GitRepository.CreateAsync(gitExePath, source, cancellationToken);
+
         cancellationToken.ThrowIfCancellationRequested();
 
         var records = await gitRepo.LogAsync(cancellationToken, routine.CommitsSince ?? default);
@@ -54,20 +47,17 @@ public static class Actions
           records = reduction.Invoke(records, reduction.Argument);
         }
 
-        lock (Lock)
+        // reducedNamesFromRecords can include historical items which are no longer active.
+        var reducedNamesFromRecords = records.Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
+        var reducedActiveNames = (await gitRepo.ActiveNamesAsync(cancellationToken))
+          .Where(reducedNamesFromRecords.Contains)
+          .ToArray();
+
+        lock (SyncLock)
         {
           reducedRecords = reducedRecords.AddRange(records);
-        }
-
-        // reducedNamesFromRecords can include historical items which are no longer active.
-        var reducedNamesFromRecords = reducedRecords.Select(x => x.Name).Distinct();
-        var reducedActiveNames = (await gitRepo.ActiveNamesAsync(cancellationToken)).Where(x => reducedNamesFromRecords.Contains(x));
-        lock (Lock)
-        {
           allActiveNames = allActiveNames.AddRange(reducedActiveNames);
         }
-
-        gitRepo.Dispose();
       });
 
       routine.Analyze(new Api.Analysis.ExecutionContext(reducedRecords, allActiveNames, routine.OutputFormat, outputWriter, cancellationSource.Token));
@@ -76,6 +66,12 @@ public static class Actions
     {
       Console.WriteLine($"`{Name()}` timeout of {(int)timeout.TotalMilliseconds} ms reached. Ended without results.");
     }
+  }
+
+  private static Task<GitRepository> CreateRepoFromBranchAsync(string gitExePath, string source, System.Threading.CancellationToken cancellationToken)
+  {
+    var branchAndSource = source.Split('#', 2);
+    return GitRepository.CreateFromBranchAsync(gitExePath, branchAndSource[1], branchAndSource[0], cancellationToken);
   }
 
   public static IImmutableDictionary<string, (string[], Action<ExecutionContext>)> WithCustomAnalyzers(this IImmutableDictionary<string, (string[], Action<ExecutionContext>)> analyzers, string assemblyString)
