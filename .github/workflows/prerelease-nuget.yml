@@ -1,7 +1,8 @@
 name: Pack and Push Prerelease
 
 on:
-  # Automatically trigger a prerelease NuGet package build when a push is made to on main branch and file(s) changed on one of the paths.
+  # Automatically trigger a prerelease NuGet package build when a push is made to on main branch
+  # and file(s) changed on one of the specified paths.
   # Manually trigger a prerelease NuGet package build with workflow_dispatch.
   push:
     paths:
