@@ -1,10 +1,12 @@
-name: Create Release
+name: Release Create Docker Image and Github Release
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example 0.1.0"
+        description: |
+          Release tag, for example 0.1.0.
+          Create and push a release branch first (e.g. release/0.1.0), then tag on this branch.
         required: true
         type: string
 
@@ -12,7 +14,39 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  set_version:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Set VERSION variable from path
+      run: |
+        VERSION="${GITHUB_REF_NAME/release\/}"
+        echo "VERSION=$VERSION" >> $GITHUB_ENV
+        echo "$VERSION"
+
+  docker_release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with: 
+        dotnet-version: "11.0.x"
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v4
+      with:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        file: ./src/Dockerfile
+        push: true
+        tags: ${{ secrets.DOCKERHUB_USERNAME }}/giana:${{ env.VERSION }}
+
+  github_release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,12 +56,6 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 11.0.x
-    - name: Set VERSION variable from path
-      run: |
-        VERSION="${{ inputs.tag }}"
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
-        echo "$VERSION"
-        # Note: {{ env.VERSION }} is available in the subsequent steps
     - name: Publish
       run: |
         dotnet restore src/app/cmd/Giana.App.Cmd.csproj 
