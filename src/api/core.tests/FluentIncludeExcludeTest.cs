@@ -137,4 +137,15 @@ public class FluentIncludeExcludeTest : FluentTestBase
     .Message(new Regex("^Forth.*"))
     .Build()
     .Should().HaveCount(TestRecords.Count);
+
+  [Fact]
+  public void ExcludeAuthor_DuplicateRecords_PreservesDuplicates()
+  {
+    var duplicated = TestRecords.AddRange(TestRecords);
+    duplicated
+      .Exclude()
+      .Author("unknown")
+      .Build()
+      .Should().HaveCount(duplicated.Count);
+  }
 }

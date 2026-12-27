@@ -45,18 +45,18 @@ internal class ReductionBuilder : IReductionBuilder
 
   public ImmutableList<GitLogRecord> Build()
   {
-    ImmutableList<GitLogRecord> reducedList = Query.LazyRecords.Value
-      .Where(item => Query.TimePeriods.Count == 0 || Query.TimePeriods.Any(tp => tp.Begin <= item.Date && item.Date <= tp.End)).ToImmutableList();
+    ImmutableList<GitLogRecord> reducedList = [.. Query.LazyRecords.Value
+      .Where(item => Query.TimePeriods.Count == 0 || Query.TimePeriods.Any(tp => tp.Begin <= item.Date && item.Date <= tp.End))];
 
     foreach (var renameItem in Query.RenameAuthors)
     {
-      reducedList = reducedList.Select(rec => new GitLogRecord(
+      reducedList = [.. reducedList.Select(rec => new GitLogRecord(
         Author: rec.Author == renameItem.From ? renameItem.To : rec.Author,
         RepoName: rec.RepoName,
         Commit: rec.Commit,
         Date: rec.Date,
         Message: rec.Message,
-        Name: rec.Name)).ToImmutableList();
+        Name: rec.Name))];
     }
 
     var includedNames = reducedList.Where(item =>
@@ -69,19 +69,17 @@ internal class ReductionBuilder : IReductionBuilder
       Query.IncludeAuthors.Count == 0 || Query.IncludeAuthors.Contains(item.Author));
 
     var includedNamesAndCommitsAndAuthorsAndMessages = includedNamesAndCommitsAndAuthors.Where(item =>
-      Query.IncludeMessages.Count == 0 || Query.IncludeMessages.Any(regex => regex.IsMatch(item.Message))).ToArray();
+      Query.IncludeMessages.Count == 0 || Query.IncludeMessages.Any(regex => regex.IsMatch(item.Message)));
 
-    var excluded = includedNamesAndCommitsAndAuthorsAndMessages.Where(item =>
-    Query.ExcludeNames.Any(regex => regex.IsMatch(item.Name)) ||
-      Query.ExcludeCommits.Contains(item.Commit) ||
-      Query.ExcludeAuthors.Contains(item.Author) ||
-      Query.ExcludeMessages.Any(regex => regex.IsMatch(item.Message)));
-
-    var includedAndExcluded = includedNamesAndCommitsAndAuthorsAndMessages.Except(excluded).ToImmutableList();
+    ImmutableList<GitLogRecord> includedAndExcluded = [.. includedNamesAndCommitsAndAuthorsAndMessages.Where(item =>
+      !(Query.ExcludeNames.Any(regex => regex.IsMatch(item.Name)) ||
+        Query.ExcludeCommits.Contains(item.Commit) ||
+        Query.ExcludeAuthors.Contains(item.Author) ||
+        Query.ExcludeMessages.Any(regex => regex.IsMatch(item.Message))))];
 
     if (Query.Elements.Any())
     {
-      return includedAndExcluded.Skip(Query.Elements.First().StartPosition).Take(Query.Elements.First().Count).ToImmutableList();
+      return [.. includedAndExcluded.Skip(Query.Elements.First().StartPosition).Take(Query.Elements.First().Count)];
     }
 
     return includedAndExcluded;

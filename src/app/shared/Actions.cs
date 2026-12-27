@@ -42,7 +42,7 @@ public static class Actions
 
         var records = await gitRepo.LogAsync(cancellationToken, routine.CommitsSince ?? default);
 
-        records = records.Where(x => routine.TimeRanges.Count == 0 || routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End)).ToImmutableList();
+        records = [.. records.Where(x => routine.TimeRanges.Count == 0 || routine.TimeRanges.Any(tp => tp.Begin <= x.Date && x.Date <= tp.End))];
 
         foreach (var renameAuthor in routine.Renames)
         {

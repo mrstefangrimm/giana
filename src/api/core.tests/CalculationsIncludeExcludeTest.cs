@@ -88,4 +88,11 @@ public class CalculationsIncludeExcludeTest : CalculationsTestBase
   [Fact]
   public void ExcludeCommit_UnknownCommit_ReturnsAllRecords()
     => TestRecords.ExcludeCommit("xyz").Should().HaveCount(TestRecords.Count);
+
+  [Fact]
+  public void ExcludeAuthor_DuplicateRecords_PreservesDuplicates()
+  {
+    var duplicated = TestRecords.AddRange(TestRecords);
+    duplicated.ExcludeAuthor("unknown").Should().HaveCount(duplicated.Count);
+  }
 }

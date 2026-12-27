@@ -100,7 +100,7 @@ public static class Actions
       }
     }
 
-    return records.ToImmutableList();
+    return [.. records];
   }
 
 
