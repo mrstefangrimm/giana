@@ -148,4 +148,26 @@ public class FluentIncludeExcludeTest : FluentTestBase
       .Build()
       .Should().HaveCount(duplicated.Count);
   }
+
+  [Fact]
+  public void IncludeAndExclude_StringAndRegexOverloads_WorkConsistently()
+  {
+    TestRecords.Include().Name(".*File.*A.cs").Build()
+      .Should().Contain(item => item.Name == "Folder1/File1A.cs");
+
+    TestRecords.Include().Message("^First.*").Build()
+      .Should().OnlyContain(item => item.Commit == "0001");
+
+    TestRecords.Include().Author(new Regex("^Jo")).Build()
+      .Should().OnlyContain(item => item.Author == "Joe");
+
+    TestRecords.Include().Commit(new Regex("^000[12]$")).Build()
+      .Should().NotContain(item => item.Commit == "0003");
+
+    TestRecords.Exclude().Author(new Regex("^An")).Build()
+      .Should().NotContain(item => item.Author == "Anna");
+
+    TestRecords.Exclude().Commit(new Regex("^0001$")).Build()
+      .Should().NotContain(item => item.Commit == "0001");
+  }
 }
